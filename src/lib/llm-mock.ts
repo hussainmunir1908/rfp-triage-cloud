@@ -115,6 +115,10 @@ export async function mockGenerateJson<T>(opts: {
   const base = Number(process.env.MOCK_LLM_LATENCY_MS ?? 3000);
   await sleep(base * (0.75 + Math.random() * 0.5));
 
+  // Test hook (mock mode only): a document containing this marker always fails, which drives the
+  // retry -> dead-letter-queue path deterministically.
+  if (opts.prompt.includes("[[MOCK_FAIL_ALWAYS]]")) throw new MockTransientError("Mock model refuses this document.");
+
   const roll = Math.random();
   const quota = Number(process.env.MOCK_LLM_QUOTA_RATE ?? 0);
   const fail = Number(process.env.MOCK_LLM_FAIL_RATE ?? 0);

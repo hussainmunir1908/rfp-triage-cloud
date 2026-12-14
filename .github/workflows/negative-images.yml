@@ -1,0 +1,39 @@
+name: negative-test-images
+
+# Manual only. Pushes two images that must NOT be allowed to run: one unsigned, one vulnerable.
+# They exist to demonstrate the registry policy and the cluster admission control rejecting them.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: neg-unsigned
+            dockerfile: docker/negative/unsigned.Dockerfile
+          - name: neg-vulnerable
+            dockerfile: docker/negative/vulnerable.Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.HARBOR_HOST }}
+          username: ${{ secrets.HARBOR_USER }}
+          password: ${{ secrets.HARBOR_PASSWORD }}
+      - name: Push (deliberately not signed)
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          provenance: false
+          tags: ${{ secrets.HARBOR_HOST }}/rfp/${{ matrix.name }}:test
+      - run: echo "${{ matrix.name }} digest ${{ steps.push.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"

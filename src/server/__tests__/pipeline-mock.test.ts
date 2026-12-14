@@ -37,3 +37,22 @@ describe("full pipeline with the mock model", () => {
     expect(["BID", "NO_BID"]).toContain(report?.decision);
   });
 });
+
+describe("mock failure hook", () => {
+  it("fails a marked document on every attempt so it ends in the dead-letter queue", async () => {
+    process.env.LLM_MODE = "mock";
+    process.env.MOCK_LLM_LATENCY_MS = "1";
+    const pages = ["The contractor must deliver reports weekly. [[MOCK_FAIL_ALWAYS]] ".repeat(10)];
+    const jobs = new MemoryJobStore(), blobs = new MemoryBlobStore(), queue = new MemoryQueue();
+    await jobs.create(newJob("p1", "poison.pdf", 1));
+    await blobs.putUpload("p1", { fileName: "poison.pdf", pages });
+    const deps = { jobs, blobs, queue, workerId: "t", maxReceive: 3, visibilitySeconds: 60, heartbeatMs: 30_000 };
+    const body = JSON.stringify({ Records: [{ s3: { object: { key: "uploads/p1.json" } } }] });
+
+    expect(await handleMessage(deps, queue.push(body, 1))).toBe("retry");
+    expect(await handleMessage(deps, queue.push(body, 2))).toBe("retry");
+    expect(await handleMessage(deps, queue.push(body, 3))).toBe("failed");
+    expect((await jobs.get("p1"))?.status).toBe("failed");
+    delete process.env.LLM_MODE;
+  });
+});
