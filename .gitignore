@@ -55,3 +55,4 @@ crash.log
 # signing + local secrets
 *.key
 cosign.key
+tfplan
