@@ -1,0 +1,53 @@
+{
+  "tag": "e4dd441475222670dd125f992c39a4ed723ff6c5",
+  "results": [
+    {
+      "case": "signed-clean",
+      "why": "Signed by CI, from Harbor, hardened",
+      "expected": "ADMITTED",
+      "outcome": "ADMITTED",
+      "correct": true,
+      "message": ""
+    },
+    {
+      "case": "unsigned-image",
+      "why": "Clean image from Harbor but never signed",
+      "expected": "DENIED",
+      "outcome": "DENIED",
+      "correct": true,
+      "message": "Error from server: error when creating \"STDIN\": admission webhook \"nivpol.mutate.kyverno.svc-fail\" denied the request: Policy require-signed-harbor-images error: failed to update digest: failed to resolve digest for image 56-228-154-170.sslip.io/rfp/neg-unsigned:test: GET https://56-228-154-170.sslip.io/v2/rfp/neg-unsigned/manifests/test: PROJECTPOLICYVIOLATION: The image is not signed by cosign."
+    },
+    {
+      "case": "vulnerable-image",
+      "why": "End-of-life base with known CVEs, never signed",
+      "expected": "DENIED",
+      "outcome": "DENIED",
+      "correct": true,
+      "message": "Error from server: error when creating \"STDIN\": admission webhook \"nivpol.mutate.kyverno.svc-fail\" denied the request: Policy require-signed-harbor-images error: failed to update digest: failed to resolve digest for image 56-228-154-170.sslip.io/rfp/neg-vulnerable:test: GET https://56-228-154-170.sslip.io/v2/rfp/neg-vulnerable/manifests/test: PROJECTPOLICYVIOLATION: The image is not signed by cosign."
+    },
+    {
+      "case": "public-registry-image",
+      "why": "Image pulled from Docker Hub, not our Harbor",
+      "expected": "DENIED",
+      "outcome": "DENIED",
+      "correct": true,
+      "message": "Error from server: error when creating \"STDIN\": admission webhook \"nvpol.validate.kyverno.svc-fail\" denied the request: Policy harbor-only-and-hardening failed: Images must come from 56-228-154-170.sslip.io/rfp/, nowhere else."
+    },
+    {
+      "case": "privileged-container",
+      "why": "Signed image but asks for privileged mode",
+      "expected": "DENIED",
+      "outcome": "DENIED",
+      "correct": true,
+      "message": "Error from server (Forbidden): error when creating \"STDIN\": pods \"t-priv\" is forbidden: violates PodSecurity \"baseline:latest\": privileged (container \"t\" must not set securityContext.privileged=true)"
+    },
+    {
+      "case": "runs-as-root",
+      "why": "Signed image but forced to run as root",
+      "expected": "DENIED",
+      "outcome": "DENIED",
+      "correct": true,
+      "message": "Warning: would violate PodSecurity \"restricted:latest\": runAsNonRoot != true (pod or container \"t\" must set securityContext.runAsNonRoot=true), runAsUser=0 (pod must not set runAsUser=0) Error from server: error when creating \"STDIN\": admission webhook \"nvpol.validate.kyverno.svc-fail\" denied the request: Policy harbor-only-and-hardening failed: Pods must set runAsNonRoot: true."
+    }
+  ]
+}

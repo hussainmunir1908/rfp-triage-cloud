@@ -23,7 +23,7 @@ const cases = [
   { name: "unsigned-image", expect: "DENIED", why: "Clean image from Harbor but never signed", pod: pod("t-unsigned", `${host}/rfp/neg-unsigned:test`) },
   { name: "vulnerable-image", expect: "DENIED", why: "End-of-life base with known CVEs, never signed", pod: pod("t-vuln", `${host}/rfp/neg-vulnerable:test`) },
   { name: "public-registry-image", expect: "DENIED", why: "Image pulled from Docker Hub, not our Harbor", pod: pod("t-dockerhub", "nginx:1.27-alpine") },
-  { name: "privileged-container", expect: "DENIED", why: "Signed image but asks for privileged mode", pod: pod("t-priv", `${host}/rfp/worker:${tag}`, { ctr: { privileged: true } }) },
+  { name: "privileged-container", expect: "DENIED", why: "Signed image but asks for privileged mode", pod: pod("t-priv", `${host}/rfp/worker:${tag}`, { ctr: { privileged: true, allowPrivilegeEscalation: true } }) },
   { name: "runs-as-root", expect: "DENIED", why: "Signed image but forced to run as root", pod: pod("t-root", `${host}/rfp/worker:${tag}`, { podSecurity: { runAsUser: 0, seccompProfile: { type: "RuntimeDefault" } } }) },
 ];
 
