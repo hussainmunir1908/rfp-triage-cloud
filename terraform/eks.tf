@@ -175,6 +175,11 @@ data "aws_iam_policy_document" "worker" {
     resources = ["${aws_s3_bucket.data.arn}/*"]
   }
   statement {
+    # Without ListBucket, S3 answers "access denied" instead of "not found" for a missing key.
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.data.arn]
+  }
+  statement {
     actions   = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem"]
     resources = [aws_dynamodb_table.jobs.arn]
   }
@@ -184,6 +189,10 @@ data "aws_iam_policy_document" "api" {
   statement {
     actions   = ["s3:GetObject", "s3:PutObject"]
     resources = ["${aws_s3_bucket.data.arn}/*"]
+  }
+  statement {
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.data.arn]
   }
   statement {
     actions   = ["dynamodb:GetItem", "dynamodb:PutItem"]
