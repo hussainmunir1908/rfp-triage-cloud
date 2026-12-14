@@ -1,0 +1,154 @@
+{
+  "result": {
+    "scenario": "crash",
+    "killedPod": "rfp-worker-65bff48c8b-bwrh5",
+    "victimJob": "72ff9e52-402c-47a5-bb8f-2f3441e686d9",
+    "victimStatus": "done",
+    "victimAttempts": 2,
+    "secondsFromKillToVictimDone": 148.4,
+    "allDone": true,
+    "jobsTotal": 6,
+    "jobsRetried": 1
+  },
+  "jobs": [
+    {
+      "jobId": "30659179-b78d-430c-9fcd-ec0e2c1a4604",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-s2mgq-1",
+      "createdAt": 1797255987474,
+      "startedAt": 1797255988699,
+      "finishedAt": 1797256034414
+    },
+    {
+      "jobId": "0502cf5f-c503-4e1d-b3f5-d24cae27ca8c",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-z2l6j-1",
+      "createdAt": 1797255987217,
+      "startedAt": 1797255988641,
+      "finishedAt": 1797256029350
+    },
+    {
+      "jobId": "334bbc4f-ff3a-4346-a0ff-53c947dab5bf",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-8fnvw-1",
+      "createdAt": 1797255986509,
+      "startedAt": 1797255987734,
+      "finishedAt": 1797256029140
+    },
+    {
+      "jobId": "72ff9e52-402c-47a5-bb8f-2f3441e686d9",
+      "status": "done",
+      "attempts": 2,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-vdglg-1",
+      "createdAt": 1797255986961,
+      "startedAt": 1797255987765,
+      "finishedAt": 1797256145508
+    },
+    {
+      "jobId": "214f3c67-629e-4de2-a35e-481fff1b9d31",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-vdglg-1",
+      "createdAt": 1797255987713,
+      "startedAt": 1797256005964,
+      "finishedAt": 1797256037910
+    },
+    {
+      "jobId": "40ecf449-8790-4d84-b239-d87ebc598ab3",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-xr8g2-1",
+      "createdAt": 1797255987955,
+      "startedAt": 1797255999528,
+      "finishedAt": 1797256035560
+    }
+  ],
+  "timeline": [
+    {
+      "tAfterKill": 4.7,
+      "state": "processing/attempts=1/q=1+7/pods=4/done=0"
+    },
+    {
+      "tAfterKill": 10.1,
+      "state": "processing/attempts=1/q=0+2/pods=4/done=0"
+    },
+    {
+      "tAfterKill": 15.1,
+      "state": "processing/attempts=1/q=2+6/pods=4/done=0"
+    },
+    {
+      "tAfterKill": 20.5,
+      "state": "processing/attempts=1/q=0+3/pods=4/done=0"
+    },
+    {
+      "tAfterKill": 25.6,
+      "state": "processing/attempts=1/q=2+6/pods=4/done=0"
+    },
+    {
+      "tAfterKill": 30.7,
+      "state": "processing/attempts=1/q=3+5/pods=4/done=0"
+    },
+    {
+      "tAfterKill": 35.7,
+      "state": "processing/attempts=1/q=0+6/pods=4/done=2"
+    },
+    {
+      "tAfterKill": 41.2,
+      "state": "processing/attempts=1/q=0+6/pods=4/done=3"
+    },
+    {
+      "tAfterKill": 46.2,
+      "state": "processing/attempts=1/q=0+6/pods=4/done=5"
+    },
+    {
+      "tAfterKill": 56.3,
+      "state": "processing/attempts=1/q=0+2/pods=4/done=5"
+    },
+    {
+      "tAfterKill": 61.4,
+      "state": "processing/attempts=1/q=0+1/pods=4/done=5"
+    },
+    {
+      "tAfterKill": 66.4,
+      "state": "processing/attempts=1/q=0+1/pods=3/done=5"
+    },
+    {
+      "tAfterKill": 116.9,
+      "state": "processing/attempts=2/q=0+1/pods=3/done=5"
+    },
+    {
+      "tAfterKill": 137.7,
+      "state": "processing/attempts=2/q=0+1/pods=2/done=5"
+    },
+    {
+      "tAfterKill": 142.8,
+      "state": "processing/attempts=2/q=0+1/pods=3/done=5"
+    },
+    {
+      "tAfterKill": 153.3,
+      "state": "done/attempts=2/q=0+1/pods=3/done=6"
+    }
+  ],
+  "workerLog": []
+}

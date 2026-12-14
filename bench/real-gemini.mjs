@@ -23,7 +23,12 @@ try {
   const { jobId } = await res.json();
   for (;;) {
     await sleep(4000);
-    const j = await (await fetch(`${base}/api/jobs/${jobId}`)).json();
+    let j;
+    try {
+      j = await (await fetch(`${base}/api/jobs/${jobId}`)).json();
+    } catch {
+      continue; // transient network error while polling: try again
+    }
     process.stdout.write(`\r+${Math.round((Date.now() - t0) / 1000)}s ${j.status} ${j.stage ?? ""}   `);
     if (j.status === "done" || j.status === "failed") {
       console.log();

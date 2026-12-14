@@ -152,6 +152,6 @@ describe("reconcileDlq", () => {
     const n = await reconcileDlq({ jobs, dlq });
     expect(n).toBe(1);
     expect((await jobs.get("stuck"))?.status).toBe("failed");
-    expect(dlq.visibility.get(msg.id)).toBe(43200);
+    expect(dlq.visibility.get(msg.id)).toBe(43000);
   });
 });

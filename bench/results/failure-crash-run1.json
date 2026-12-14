@@ -1,0 +1,87 @@
+{
+  "result": {
+    "scenario": "crash",
+    "killedPod": "rfp-worker-65bff48c8b-kfzxm",
+    "victimJob": "d756729b-f7ab-43a6-8a7a-99652e76feae",
+    "victimStatus": "done",
+    "victimAttempts": 2,
+    "secondsFromKillToVictimDone": 276.1,
+    "allDone": true,
+    "jobsTotal": 6,
+    "jobsRetried": 1
+  },
+  "jobs": [
+    {
+      "jobId": "999e31df-6fa7-431c-920e-898b63050920",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-mrfwv-1",
+      "createdAt": 1797255120581,
+      "startedAt": 1797255158325,
+      "finishedAt": 1797255198361
+    },
+    {
+      "jobId": "d756729b-f7ab-43a6-8a7a-99652e76feae",
+      "status": "done",
+      "attempts": 2,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-gd5kp-1",
+      "createdAt": 1797255119300,
+      "startedAt": 1797255120056,
+      "finishedAt": 1797255405876
+    },
+    {
+      "jobId": "e09aaa28-d160-4336-91e3-3665850eea96",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-wrplc-1",
+      "createdAt": 1797255120084,
+      "startedAt": 1797255121011,
+      "finishedAt": 1797255159386
+    },
+    {
+      "jobId": "6bf4056c-e6fc-40e8-8db9-d997069358c7",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-gd5kp-1",
+      "createdAt": 1797255120340,
+      "startedAt": 1797255133298,
+      "finishedAt": 1797255179179
+    },
+    {
+      "jobId": "0e9a02f1-c3c9-4aa6-abd7-b23546c5508f",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-wtxdx-1",
+      "createdAt": 1797255119589,
+      "startedAt": 1797255120077,
+      "finishedAt": 1797255158965
+    },
+    {
+      "jobId": "f0bd8421-1e54-4ce8-9364-5c1253f2e786",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-mrfwv-1",
+      "createdAt": 1797255119836,
+      "startedAt": 1797255121027,
+      "finishedAt": 1797255158216
+    }
+  ]
+}

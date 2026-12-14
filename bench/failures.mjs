@@ -32,7 +32,32 @@ if (scenario === "crash") {
   const killedAt = Date.now();
   console.log(`killing pod ${pod} while it runs job ${running.jobId}`);
   kubectl(["-n", "rfp", "delete", "pod", pod, "--grace-period=0", "--force"]);
-  const jobs = await waitFor(ids, (js) => js.every(finished), 15 * 60_000, "all jobs");
+  // Sample the system while waiting, so the recovery time can be explained and not just reported.
+  const timeline = [];
+  let last = "";
+  let jobs;
+  for (;;) {
+    jobs = await readJobs(ids);
+    const v = jobs.find((j) => j.jobId === running.jobId);
+    const q = await queueDepth();
+    const replicas = JSON.parse(kubectl(["-n", "rfp", "get", "deploy", "rfp-worker", "-o", "json"])).status.readyReplicas ?? 0;
+    const state = `${v.status}/attempts=${v.attempts}/q=${q.waiting}+${q.inFlight}/pods=${replicas}/done=${jobs.filter(finished).length}`;
+    if (state !== last) {
+      timeline.push({ tAfterKill: secs(Date.now() - killedAt), state });
+      console.log(`  +${secs(Date.now() - killedAt)}s  ${state}`);
+      last = state;
+    }
+    if (jobs.every(finished)) break;
+    if (Date.now() - killedAt > 15 * 60_000) throw new Error("timed out");
+    await sleep(3000);
+  }
+  // The surviving workers' own log lines for the victim job (they are gone once KEDA scales to zero).
+  const workerLog = [];
+  for (const name of kubectl(["-n", "rfp", "get", "pods", "-l", "app=rfp-worker", "-o", "name"]).split("\n").filter(Boolean)) {
+    try {
+      for (const line of kubectl(["-n", "rfp", "logs", name]).split("\n")) if (line.includes(running.jobId)) workerLog.push(line);
+    } catch { /* pod already gone */ }
+  }
   const victim = jobs.find((j) => j.jobId === running.jobId);
   const result = {
     scenario, killedPod: pod, victimJob: running.jobId,
@@ -42,7 +67,7 @@ if (scenario === "crash") {
     jobsRetried: jobs.filter((j) => j.attempts > 1).length,
   };
   console.log(result);
-  save("failure-crash", { result, jobs });
+  save("failure-crash", { result, jobs, timeline, workerLog });
 } else if (scenario === "poison") {
   // One document always fails. It must not block others, must retry, then land in the dead-letter queue.
   const dlqBefore = await queueDepth(cfg.dlqUrl);

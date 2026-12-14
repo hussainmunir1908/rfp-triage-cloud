@@ -159,6 +159,9 @@ export async function handleMessage(deps: WorkerDeps, msg: QueueMessage): Promis
  * attempt) never got a final status. Mark them failed so the UI stops waiting, and hide the message
  * for a long time so it stays in the DLQ for inspection.
  */
+// SQS counts the 12 h in-flight limit from the moment of receive, so 43200 exactly is rejected.
+const DLQ_HIDE_S = 43000;
+
 export async function reconcileDlq(
   deps: Pick<WorkerDeps, "jobs" | "log" | "now"> & { dlq: JobQueue },
 ): Promise<number> {
@@ -183,7 +186,7 @@ export async function reconcileDlq(
           handled++;
         }
       }
-      await deps.dlq.setVisibility(msg, 43200);
+      await deps.dlq.setVisibility(msg, DLQ_HIDE_S);
     }
   }
 }

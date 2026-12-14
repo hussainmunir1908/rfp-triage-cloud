@@ -1,0 +1,655 @@
+{
+  "summary": {
+    "label": "flaky",
+    "jobs": 30,
+    "pages": 20,
+    "completed": 25,
+    "failed": 5,
+    "retried": 17,
+    "makespanSec": 262,
+    "throughputPerMin": 5.74,
+    "queueWaitSec": {
+      "p50": 55.09,
+      "p95": 135.359,
+      "max": 147.161
+    },
+    "processingSec": {
+      "p50": 47.064,
+      "p95": 176.741
+    },
+    "totalLatencySec": {
+      "p50": 126.219,
+      "p95": 231.94,
+      "max": 261.244
+    },
+    "maxWorkers": 10,
+    "maxNodes": 6,
+    "secondsToFirstWorker": 6,
+    "secondsToScaleToZero": null,
+    "apiSubmitMs": {
+      "p50": 250,
+      "p95": 1284
+    },
+    "workersUsed": 12
+  },
+  "samples": [
+    {
+      "t": 6,
+      "waiting": 0,
+      "inFlight": 1,
+      "workersDesired": 1,
+      "workersReady": 1,
+      "nodes": 2
+    },
+    {
+      "t": 16,
+      "waiting": 28,
+      "inFlight": 2,
+      "workersDesired": 1,
+      "workersReady": 1,
+      "nodes": 2
+    },
+    {
+      "t": 25,
+      "waiting": 0,
+      "inFlight": 0,
+      "workersDesired": 5,
+      "workersReady": 5,
+      "nodes": 3
+    },
+    {
+      "t": 34,
+      "waiting": 0,
+      "inFlight": 0,
+      "workersDesired": 10,
+      "workersReady": 5,
+      "nodes": 3
+    },
+    {
+      "t": 43,
+      "waiting": 28,
+      "inFlight": 2,
+      "workersDesired": 10,
+      "workersReady": 10,
+      "nodes": 3
+    },
+    {
+      "t": 52,
+      "waiting": 16,
+      "inFlight": 14,
+      "workersDesired": 10,
+      "workersReady": 7,
+      "nodes": 3
+    },
+    {
+      "t": 61,
+      "waiting": 24,
+      "inFlight": 6,
+      "workersDesired": 10,
+      "workersReady": 7,
+      "nodes": 3
+    },
+    {
+      "t": 69,
+      "waiting": 17,
+      "inFlight": 13,
+      "workersDesired": 10,
+      "workersReady": 7,
+      "nodes": 3
+    },
+    {
+      "t": 79,
+      "waiting": 17,
+      "inFlight": 13,
+      "workersDesired": 10,
+      "workersReady": 7,
+      "nodes": 3
+    },
+    {
+      "t": 88,
+      "waiting": 17,
+      "inFlight": 12,
+      "workersDesired": 10,
+      "workersReady": 9,
+      "nodes": 3
+    },
+    {
+      "t": 97,
+      "waiting": 15,
+      "inFlight": 12,
+      "workersDesired": 10,
+      "workersReady": 9,
+      "nodes": 3
+    },
+    {
+      "t": 106,
+      "waiting": 11,
+      "inFlight": 13,
+      "workersDesired": 10,
+      "workersReady": 9,
+      "nodes": 2
+    },
+    {
+      "t": 115,
+      "waiting": 11,
+      "inFlight": 13,
+      "workersDesired": 10,
+      "workersReady": 9,
+      "nodes": 2
+    },
+    {
+      "t": 124,
+      "waiting": 8,
+      "inFlight": 13,
+      "workersDesired": 10,
+      "workersReady": 9,
+      "nodes": 4
+    },
+    {
+      "t": 133,
+      "waiting": 11,
+      "inFlight": 12,
+      "workersDesired": 10,
+      "workersReady": 10,
+      "nodes": 4
+    },
+    {
+      "t": 142,
+      "waiting": 5,
+      "inFlight": 12,
+      "workersDesired": 10,
+      "workersReady": 10,
+      "nodes": 4
+    },
+    {
+      "t": 151,
+      "waiting": 6,
+      "inFlight": 11,
+      "workersDesired": 10,
+      "workersReady": 10,
+      "nodes": 4
+    },
+    {
+      "t": 160,
+      "waiting": 5,
+      "inFlight": 12,
+      "workersDesired": 10,
+      "workersReady": 10,
+      "nodes": 5
+    },
+    {
+      "t": 169,
+      "waiting": 6,
+      "inFlight": 11,
+      "workersDesired": 10,
+      "workersReady": 10,
+      "nodes": 5
+    },
+    {
+      "t": 178,
+      "waiting": 1,
+      "inFlight": 14,
+      "workersDesired": 10,
+      "workersReady": 10,
+      "nodes": 5
+    },
+    {
+      "t": 187,
+      "waiting": 0,
+      "inFlight": 14,
+      "workersDesired": 10,
+      "workersReady": 10,
+      "nodes": 5
+    },
+    {
+      "t": 197,
+      "waiting": 1,
+      "inFlight": 14,
+      "workersDesired": 10,
+      "workersReady": 10,
+      "nodes": 5
+    },
+    {
+      "t": 206,
+      "waiting": 0,
+      "inFlight": 14,
+      "workersDesired": 10,
+      "workersReady": 10,
+      "nodes": 5
+    },
+    {
+      "t": 215,
+      "waiting": 0,
+      "inFlight": 12,
+      "workersDesired": 8,
+      "workersReady": 8,
+      "nodes": 6
+    },
+    {
+      "t": 224,
+      "waiting": 0,
+      "inFlight": 8,
+      "workersDesired": 8,
+      "workersReady": 8,
+      "nodes": 6
+    },
+    {
+      "t": 234,
+      "waiting": 0,
+      "inFlight": 8,
+      "workersDesired": 8,
+      "workersReady": 8,
+      "nodes": 6
+    },
+    {
+      "t": 243,
+      "waiting": 0,
+      "inFlight": 8,
+      "workersDesired": 8,
+      "workersReady": 8,
+      "nodes": 6
+    },
+    {
+      "t": 253,
+      "waiting": 0,
+      "inFlight": 6,
+      "workersDesired": 8,
+      "workersReady": 8,
+      "nodes": 5
+    },
+    {
+      "t": 262,
+      "waiting": 0,
+      "inFlight": 6,
+      "workersDesired": 8,
+      "workersReady": 8,
+      "nodes": 5
+    },
+    {
+      "t": 272,
+      "waiting": 0,
+      "inFlight": 8,
+      "workersDesired": 8,
+      "workersReady": 8,
+      "nodes": 5
+    },
+    {
+      "t": 281,
+      "waiting": 0,
+      "inFlight": 5,
+      "workersDesired": 6,
+      "workersReady": 6,
+      "nodes": 5
+    },
+    {
+      "t": 290,
+      "waiting": 0,
+      "inFlight": 5,
+      "workersDesired": 6,
+      "workersReady": 6,
+      "nodes": 5
+    }
+  ],
+  "jobs": [
+    {
+      "jobId": "fbf17e9d-8e7b-463f-a7e3-0947bcd5e818",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-j4frf-1",
+      "createdAt": 1797255643105,
+      "startedAt": 1797255722978,
+      "finishedAt": 1797255769324
+    },
+    {
+      "jobId": "a67295a0-4c02-438f-86c9-f9565acbed1f",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-5mf4n-1",
+      "createdAt": 1797255643943,
+      "startedAt": 1797255678589,
+      "finishedAt": 1797255721309
+    },
+    {
+      "jobId": "5dcb93f1-5eab-4a0f-9719-3c45b2a79398",
+      "status": "failed",
+      "attempts": 3,
+      "cached": false,
+      "errorKind": "internal",
+      "error": "Mock model is overloaded.",
+      "workerId": "rfp-worker-56ccfc6994-qww2z-1",
+      "createdAt": 1797255643562,
+      "startedAt": 1797255782241,
+      "finishedAt": 1797255921105
+    },
+    {
+      "jobId": "474abfa5-e15e-476a-8e7e-118f28d033ed",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-qm4lw-1",
+      "createdAt": 1797255643156,
+      "startedAt": 1797255747366,
+      "finishedAt": 1797255782142
+    },
+    {
+      "jobId": "df6f63bc-3187-4062-9cc4-991e1953491e",
+      "status": "failed",
+      "attempts": 3,
+      "cached": false,
+      "errorKind": "internal",
+      "error": "Mock model is overloaded.",
+      "workerId": "rfp-worker-56ccfc6994-qww2z-1",
+      "createdAt": 1797255643117,
+      "startedAt": 1797255675232,
+      "finishedAt": 1797255798409
+    },
+    {
+      "jobId": "8c1080b5-2b7f-4f78-b27a-7da7e643d055",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-c4sgr-1",
+      "createdAt": 1797255643308,
+      "startedAt": 1797255733388,
+      "finishedAt": 1797255768791
+    },
+    {
+      "jobId": "bf5baa68-9fa0-4423-9335-ce45d8c06a69",
+      "status": "failed",
+      "attempts": 3,
+      "cached": false,
+      "errorKind": "internal",
+      "error": "Mock model is overloaded.",
+      "workerId": "rfp-worker-56ccfc6994-qm4lw-1",
+      "createdAt": 1797255643916,
+      "startedAt": 1797255780840,
+      "finishedAt": 1797255905640
+    },
+    {
+      "jobId": "d4a6852e-cb6a-40ab-bef6-38e1480acc45",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-pxdz6-1",
+      "createdAt": 1797255642785,
+      "startedAt": 1797255658774,
+      "finishedAt": 1797255702625
+    },
+    {
+      "jobId": "ebc4c027-cf8d-4e94-bb85-e659126470ee",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-nrrvl-1",
+      "createdAt": 1797255643075,
+      "startedAt": 1797255658730,
+      "finishedAt": 1797255699350
+    },
+    {
+      "jobId": "0b989874-6968-460c-998f-80dc8fa6c2eb",
+      "status": "done",
+      "attempts": 3,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-qww2z-1",
+      "createdAt": 1797255643039,
+      "startedAt": 1797255658360,
+      "finishedAt": 1797255835101
+    },
+    {
+      "jobId": "21af0e8e-2331-4e52-8beb-5d6ea96cf67a",
+      "status": "done",
+      "attempts": 3,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-vv9mb-1",
+      "createdAt": 1797255643052,
+      "startedAt": 1797255702903,
+      "finishedAt": 1797255844842
+    },
+    {
+      "jobId": "727a8167-6837-4782-bd51-a5fe6bd493b1",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-qm4lw-1",
+      "createdAt": 1797255643528,
+      "startedAt": 1797255675240,
+      "finishedAt": 1797255705901
+    },
+    {
+      "jobId": "5626765c-9d33-4145-94dc-2b79658e0dcd",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-c4sgr-1",
+      "createdAt": 1797255643516,
+      "startedAt": 1797255790677,
+      "finishedAt": 1797255831533
+    },
+    {
+      "jobId": "576bc28d-3cf4-4294-a8fd-cd510b316839",
+      "status": "done",
+      "attempts": 2,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-5glzd-1",
+      "createdAt": 1797255642787,
+      "startedAt": 1797255658896,
+      "finishedAt": 1797255756019
+    },
+    {
+      "jobId": "2b232111-5564-432a-b8a8-4d2814c468b7",
+      "status": "done",
+      "attempts": 3,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-j4frf-1",
+      "createdAt": 1797255642738,
+      "startedAt": 1797255697828,
+      "finishedAt": 1797255847702
+    },
+    {
+      "jobId": "66db2a23-eefb-46cb-b499-064b0da1a67d",
+      "status": "done",
+      "attempts": 2,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-qww2z-1",
+      "createdAt": 1797255642756,
+      "startedAt": 1797255643484,
+      "finishedAt": 1797255764198
+    },
+    {
+      "jobId": "131564d8-e502-497d-896b-3f81f6daeef8",
+      "status": "done",
+      "attempts": 3,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-c4sgr-1",
+      "createdAt": 1797255643571,
+      "startedAt": 1797255758349,
+      "finishedAt": 1797255904815
+    },
+    {
+      "jobId": "9da69ce4-66da-4ed3-a9d3-01bbd5be48c9",
+      "status": "done",
+      "attempts": 3,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-m6nx4-1",
+      "createdAt": 1797255643270,
+      "startedAt": 1797255662548,
+      "finishedAt": 1797255875210
+    },
+    {
+      "jobId": "f165ecd2-2175-4a57-98de-7d82ecde49bb",
+      "status": "done",
+      "attempts": 2,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-567rq-1",
+      "createdAt": 1797255643507,
+      "startedAt": 1797255675219,
+      "finishedAt": 1797255764627
+    },
+    {
+      "jobId": "e1831a00-8805-472f-89e1-9149b039c68e",
+      "status": "done",
+      "attempts": 2,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-567rq-1",
+      "createdAt": 1797255643278,
+      "startedAt": 1797255778637,
+      "finishedAt": 1797255875101
+    },
+    {
+      "jobId": "c77f9985-730c-47e3-84ce-d8c7adaf8703",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-5glzd-1",
+      "createdAt": 1797255643282,
+      "startedAt": 1797255676609,
+      "finishedAt": 1797255709712
+    },
+    {
+      "jobId": "d4b53c38-1292-4fa4-a019-03d063cb9e0e",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-5vmlw-1",
+      "createdAt": 1797255643041,
+      "startedAt": 1797255712504,
+      "finishedAt": 1797255759568
+    },
+    {
+      "jobId": "4dd27322-a94b-410c-a45e-ee8c216467ec",
+      "status": "failed",
+      "attempts": 3,
+      "cached": false,
+      "errorKind": "internal",
+      "error": "Mock model is overloaded.",
+      "workerId": "rfp-worker-56ccfc6994-qww2z-1",
+      "createdAt": 1797255643136,
+      "startedAt": 1797255675083,
+      "finishedAt": 1797255860195
+    },
+    {
+      "jobId": "6ffece2a-2b01-4af3-b936-b797a4413708",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-5vmlw-1",
+      "createdAt": 1797255643334,
+      "startedAt": 1797255759639,
+      "finishedAt": 1797255793308
+    },
+    {
+      "jobId": "216ff46f-38fa-4e20-af61-d0004d11cf48",
+      "status": "done",
+      "attempts": 2,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-qm4lw-1",
+      "createdAt": 1797255643907,
+      "startedAt": 1797255764697,
+      "finishedAt": 1797255843780
+    },
+    {
+      "jobId": "c45ad8ac-46c2-4912-a13c-ebb076736ff2",
+      "status": "done",
+      "attempts": 2,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-j4frf-1",
+      "createdAt": 1797255643350,
+      "startedAt": 1797255705973,
+      "finishedAt": 1797255809922
+    },
+    {
+      "jobId": "e1bf0b67-6290-46e6-ab72-fa521cd5261a",
+      "status": "failed",
+      "attempts": 2,
+      "cached": false,
+      "errorKind": "internal",
+      "error": "Mock model is overloaded.",
+      "workerId": "rfp-worker-56ccfc6994-96lcf-1",
+      "createdAt": 1797255642745,
+      "startedAt": 1797255780060,
+      "finishedAt": 1797255868667
+    },
+    {
+      "jobId": "8ec5efcb-3da8-4cb3-bcf6-a5d82fd1e6bc",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-c4sgr-1",
+      "createdAt": 1797255642767,
+      "startedAt": 1797255696833,
+      "finishedAt": 1797255733312
+    },
+    {
+      "jobId": "656376b6-dd73-4905-8a95-2e97762ffdc4",
+      "status": "done",
+      "attempts": 2,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-5glzd-1",
+      "createdAt": 1797255643062,
+      "startedAt": 1797255768868,
+      "finishedAt": 1797255846801
+    },
+    {
+      "jobId": "4bd65376-a21a-4092-9720-fcbdd4cc85a7",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-56ccfc6994-5vmlw-1",
+      "createdAt": 1797255643314,
+      "startedAt": 1797255673637,
+      "finishedAt": 1797255712442
+    }
+  ]
+}
