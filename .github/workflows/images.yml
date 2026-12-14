@@ -66,7 +66,7 @@ jobs:
 
       # 2. First gate: Trivy in CI. A fixable HIGH/CRITICAL vulnerability stops the pipeline here.
       - name: Scan with Trivy (gate)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: candidate/${{ matrix.name }}:${{ github.sha }}
           severity: HIGH,CRITICAL
@@ -75,7 +75,7 @@ jobs:
           format: table
 
       - name: SBOM (CycloneDX)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: candidate/${{ matrix.name }}:${{ github.sha }}
           format: cyclonedx

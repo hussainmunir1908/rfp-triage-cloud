@@ -35,9 +35,9 @@ variable "k8s_version" {
 }
 
 variable "node_instance_types" {
-  description = "Several types so spot capacity is easy to find."
+  description = "This account is on the AWS free plan, which only allows free-tier-eligible types; two of them so spot capacity is easy to find."
   type        = list(string)
-  default     = ["t3.medium", "t3.large", "m5.large"]
+  default     = ["m7i-flex.large", "c7i-flex.large"]
 }
 
 variable "node_min" {
