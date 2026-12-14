@@ -64,8 +64,9 @@ variable "harbor_version" {
 }
 
 variable "harbor_instance_type" {
-  type    = string
-  default = "t3.medium"
+  description = "This account is on the AWS free plan, which only allows free-tier-eligible types (m7i-flex.large has 8 GB, enough for Harbor plus Trivy)."
+  type        = string
+  default     = "m7i-flex.large"
 }
 
 variable "harbor_disk_gb" {
