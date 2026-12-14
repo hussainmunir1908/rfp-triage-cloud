@@ -1,0 +1,39 @@
+# Autoscaling on queue depth: about one worker pod per `queueLength` waiting or in-flight messages.
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: aws-irsa
+  namespace: rfp
+spec:
+  podIdentity:
+    provider: aws
+    identityOwner: operator # the KEDA operator's own IAM role reads queue depth
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: rfp-worker
+  namespace: rfp
+spec:
+  scaleTargetRef:
+    name: rfp-worker
+  minReplicaCount: {{MIN_WORKERS}}
+  maxReplicaCount: {{MAX_WORKERS}}
+  pollingInterval: 10
+  cooldownPeriod: 90
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 60
+          policies:
+            - { type: Pods, value: 2, periodSeconds: 60 }
+  triggers:
+    - type: aws-sqs-queue
+      authenticationRef:
+        name: aws-irsa
+      metadata:
+        queueURL: "{{QUEUE_URL}}"
+        queueLength: "{{QUEUE_LENGTH}}"
+        awsRegion: "{{REGION}}"
+        scaleOnInFlight: "true"

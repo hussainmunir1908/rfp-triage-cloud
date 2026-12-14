@@ -1,0 +1,133 @@
+name: images
+
+# Build -> scan (Trivy) -> push to Harbor -> Harbor scan gate -> sign (cosign) -> verify.
+# Only an image that passes every step ends up signed, and the cluster admits only signed images.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  COSIGN_RELEASE: v2.6.6
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api
+            dockerfile: docker/api.Dockerfile
+          - name: worker
+            dockerfile: docker/worker.Dockerfile
+    env:
+      REPO: rfp/${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Harbor
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.HARBOR_HOST }}
+          username: ${{ secrets.HARBOR_USER }}
+          password: ${{ secrets.HARBOR_PASSWORD }}
+
+      # 1. Build once into the local daemon so it can be scanned before anything is pushed.
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          load: true
+          tags: candidate/${{ matrix.name }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+      # 2. First gate: Trivy in CI. A fixable HIGH/CRITICAL vulnerability stops the pipeline here.
+      - name: Scan with Trivy (gate)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: candidate/${{ matrix.name }}:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+
+      - name: SBOM (CycloneDX)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: candidate/${{ matrix.name }}:${{ github.sha }}
+          format: cyclonedx
+          output: sbom-${{ matrix.name }}.cdx.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ matrix.name }}
+          path: sbom-${{ matrix.name }}.cdx.json
+
+      # 3. Push the image that was just scanned (same layers, from cache).
+      - name: Push to Harbor
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ secrets.HARBOR_HOST }}/${{ env.REPO }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          provenance: false
+
+      # 4. Second gate: Harbor's own scan of the pushed digest.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Harbor scan gate
+        env:
+          HARBOR_HOST: ${{ secrets.HARBOR_HOST }}
+          HARBOR_USER: ${{ secrets.HARBOR_USER }}
+          HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
+        run: node scripts/harbor-scan-gate.mjs "${{ matrix.name }}" "${{ steps.push.outputs.digest }}"
+
+      # 5. Sign the digest, never a tag, then prove the signature verifies with the public key in the repo.
+      - uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: ${{ env.COSIGN_RELEASE }}
+
+      - name: Sign
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: cosign sign --yes --tlog-upload=false --key env://COSIGN_PRIVATE_KEY "${{ secrets.HARBOR_HOST }}/${{ env.REPO }}@${{ steps.push.outputs.digest }}"
+
+      - name: Verify signature
+        run: cosign verify --key cosign.pub --insecure-ignore-tlog=true "${{ secrets.HARBOR_HOST }}/${{ env.REPO }}@${{ steps.push.outputs.digest }}" > /dev/null
+
+      - name: Summary
+        run: |
+          {
+            echo "### ${{ matrix.name }}"
+            echo "- image: \`${{ env.REPO }}@${{ steps.push.outputs.digest }}\`"
+            echo "- tag: \`${{ github.sha }}\`"
+            echo "- signed and verified with \`cosign.pub\`"
+          } >> "$GITHUB_STEP_SUMMARY"

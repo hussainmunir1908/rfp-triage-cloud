@@ -56,3 +56,6 @@ crash.log
 *.key
 cosign.key
 tfplan
+
+# local-only secrets (pull robot credentials, etc.)
+.secrets/

@@ -2,6 +2,7 @@
 //   HARBOR_HOST=1-2-3-4.sslip.io HARBOR_ADMIN_PASSWORD=... node scripts/harbor-bootstrap.mjs [--github-repo owner/name]
 // Secrets are never printed; with --github-repo they go straight into GitHub Actions secrets.
 import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 
 const host = process.env.HARBOR_HOST;
@@ -9,6 +10,9 @@ const adminPassword = process.env.HARBOR_ADMIN_PASSWORD;
 if (!host || !adminPassword) throw new Error("Set HARBOR_HOST and HARBOR_ADMIN_PASSWORD.");
 const repoFlag = process.argv.indexOf("--github-repo");
 const githubRepo = repoFlag > -1 ? process.argv[repoFlag + 1] : null;
+
+const pullFlag = process.argv.indexOf("--write-pull-secret");
+const pullFile = pullFlag > -1 ? process.argv[pullFlag + 1] : null;
 
 const PROJECT = "rfp";
 const base = `https://${host}/api/v2.0`;
@@ -104,6 +108,13 @@ setSecret("HARBOR_USER", ci.user);
 setSecret("HARBOR_PASSWORD", ci.secret);
 setSecret("HARBOR_PULL_USER", puller.user);
 setSecret("HARBOR_PULL_PASSWORD", puller.secret);
+
+if (pullFile) {
+  // For scripts/deploy.mjs (the file is gitignored). GitHub secrets cannot be read back, so keep a local copy.
+  mkdirSync(pullFile.replace(/[\\/][^\\/]*$/, "") || ".", { recursive: true });
+  writeFileSync(pullFile, JSON.stringify({ host, user: puller.user, secret: puller.secret }), { mode: 0o600 });
+  console.log(`pull credentials written to ${pullFile}`);
+}
 
 const info = await api("GET", `/projects/${PROJECT}`);
 console.log("project metadata:", JSON.stringify(info.data.metadata));

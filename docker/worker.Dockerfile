@@ -12,7 +12,7 @@ RUN npm run build:worker
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production PORT=8080
 WORKDIR /app
-RUN addgroup -S app && adduser -S app -G app
+RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
 COPY --from=build --chown=app:app /app/dist/worker.cjs ./worker.cjs
 USER app
 EXPOSE 8080

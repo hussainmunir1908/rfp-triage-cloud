@@ -1,0 +1,81 @@
+# Admission control. Together these mean: nothing runs in the rfp namespace unless it came from our Harbor
+# project AND carries a cosign signature made by the CI key AND meets basic hardening rules.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-signed-harbor-images
+  annotations:
+    policies.kyverno.io/title: Only images signed by CI, from our Harbor
+spec:
+  validationFailureAction: Enforce
+  background: false
+  webhookTimeoutSeconds: 30
+  rules:
+    - name: verify-cosign-signature
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [rfp]
+      verifyImages:
+        - imageReferences:
+            - "{{HARBOR_HOST}}/rfp/*"
+          mutateDigest: true # pin the tag to the verified digest
+          verifyDigest: true
+          required: true
+          attestors:
+            - count: 1
+              entries:
+                - keys:
+                    publicKeys: |-
+{{COSIGN_PUB_INDENTED}}
+                    rekor:
+                      ignoreTlog: true
+                    ctlog:
+                      ignoreSCT: true
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: images-only-from-harbor
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: registry-allowlist
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [rfp]
+      validate:
+        message: "Images must come from {{HARBOR_HOST}}/rfp/."
+        pattern:
+          spec:
+            containers:
+              - image: "{{HARBOR_HOST}}/rfp/*"
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: pod-hardening
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: no-privileged-or-root
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [rfp]
+      validate:
+        message: "Containers must not be privileged, must not escalate privileges and must run as non-root."
+        pattern:
+          spec:
+            securityContext:
+              runAsNonRoot: true
+            containers:
+              - securityContext:
+                  allowPrivilegeEscalation: false
+                  =(privileged): false

@@ -1,0 +1,128 @@
+# Values in {{DOUBLE_BRACES}} are filled in by scripts/deploy.mjs from `terraform output`.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rfp-api
+  namespace: rfp
+  annotations:
+    eks.amazonaws.com/role-arn: "{{ROLE_API}}"
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rfp-worker
+  namespace: rfp
+  annotations:
+    eks.amazonaws.com/role-arn: "{{ROLE_WORKER}}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rfp-config
+  namespace: rfp
+data:
+  AWS_REGION: "{{REGION}}"
+  UPLOAD_BUCKET: "{{BUCKET}}"
+  JOBS_TABLE: "{{JOBS_TABLE}}"
+  QUEUE_URL: "{{QUEUE_URL}}"
+  DLQ_URL: "{{DLQ_URL}}"
+  # gemini (real model) or mock (load tests, no quota used)
+  LLM_MODE: "{{LLM_MODE}}"
+  MOCK_LLM_LATENCY_MS: "{{MOCK_LATENCY_MS}}"
+  MOCK_LLM_FAIL_RATE: "{{MOCK_FAIL_RATE}}"
+  WORKER_CONCURRENCY: "1"
+  VISIBILITY_SECONDS: "120"
+  MAX_RECEIVE: "3"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rfp-api
+  namespace: rfp
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: rfp-api }
+  template:
+    metadata:
+      labels: { app: rfp-api, tier: api }
+    spec:
+      serviceAccountName: rfp-api
+      imagePullSecrets: [{ name: harbor-pull }]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: api
+          image: "{{HARBOR_HOST}}/rfp/api:{{TAG}}"
+          ports: [{ containerPort: 3000 }]
+          envFrom: [{ configMapRef: { name: rfp-config } }]
+          readinessProbe:
+            httpGet: { path: /api/health, port: 3000 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /api/health, port: 3000 }
+            initialDelaySeconds: 15
+            periodSeconds: 15
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 768Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rfp-api
+  namespace: rfp
+spec:
+  type: LoadBalancer
+  selector: { app: rfp-api }
+  ports:
+    - port: 80
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rfp-worker
+  namespace: rfp
+spec:
+  # KEDA owns the replica count (scale to zero when the queue is empty).
+  selector:
+    matchLabels: { app: rfp-worker }
+  template:
+    metadata:
+      labels: { app: rfp-worker, tier: worker }
+    spec:
+      serviceAccountName: rfp-worker
+      imagePullSecrets: [{ name: harbor-pull }]
+      # A scale-down or rollout sends SIGTERM; the worker finishes its current job first.
+      terminationGracePeriodSeconds: 330
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: worker
+          image: "{{HARBOR_HOST}}/rfp/worker:{{TAG}}"
+          ports: [{ containerPort: 8080 }]
+          envFrom: [{ configMapRef: { name: rfp-config } }]
+          env:
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef: { name: rfp-secrets, key: GEMINI_API_KEY, optional: true }
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 20
+            periodSeconds: 30
+            failureThreshold: 4
+          resources:
+            requests: { cpu: 250m, memory: 384Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
