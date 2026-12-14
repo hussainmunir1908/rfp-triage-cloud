@@ -7,7 +7,7 @@ metadata:
 spec:
   podIdentity:
     provider: aws
-    identityOwner: operator # the KEDA operator's own IAM role reads queue depth
+    identityOwner: keda # the KEDA operator's own IAM role reads queue depth
 ---
 apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
@@ -19,7 +19,7 @@ spec:
     name: rfp-worker
   minReplicaCount: {{MIN_WORKERS}}
   maxReplicaCount: {{MAX_WORKERS}}
-  pollingInterval: 10
+  pollingInterval: 15
   cooldownPeriod: 90
   advanced:
     horizontalPodAutoscalerConfig:

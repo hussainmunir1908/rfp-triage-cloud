@@ -92,7 +92,6 @@ run("helm", [
 ]);
 
 // Kyverno reads signatures from Harbor, so it needs credentials of its own.
-run("kubectl", ["create", "namespace", "kyverno", "--dry-run=client", "-o", "yaml"], undefined, true);
 apply(JSON.stringify({ apiVersion: "v1", kind: "Namespace", metadata: { name: "kyverno" } }));
 apply(
   secretYaml("harbor-pull", "kyverno", "kubernetes.io/dockerconfigjson", {
@@ -119,6 +118,7 @@ run("helm", [
 // ---------------------------------------------------------------- app
 step("Creating namespace and secrets");
 apply(readFileSync(join(root, "k8s", "00-namespace.yaml"), "utf8"));
+apply(readFileSync(join(root, "k8s", "05-kyverno-access.yaml"), "utf8"));
 apply(
   secretYaml("harbor-pull", "rfp", "kubernetes.io/dockerconfigjson", {
     ".dockerconfigjson": JSON.stringify({
@@ -128,10 +128,23 @@ apply(
 );
 apply(secretYaml("rfp-secrets", "rfp", "Opaque", { GEMINI_API_KEY: geminiKey || "unused" }));
 
+// Pin by digest: what Kyverno verifies is then exactly what runs, even if a tag is later moved.
+async function digestOf(repo) {
+  const res = await fetch(`https://${harborHost}/api/v2.0/projects/rfp/repositories/${repo}/artifacts/${encodeURIComponent(tag)}`, {
+    headers: { Authorization: "Basic " + Buffer.from(`${pull.user}:${pull.secret}`).toString("base64") },
+  });
+  if (!res.ok) throw new Error(`Harbor has no ${repo}:${tag} (${res.status}). Did CI finish for that commit?`);
+  return (await res.json()).digest;
+}
+const apiDigest = await digestOf("api");
+const workerDigest = await digestOf("worker");
+console.log(`api ${apiDigest.slice(0, 19)}  worker ${workerDigest.slice(0, 19)}`);
+
 const cosignPub = readFileSync(join(root, "cosign.pub"), "utf8").trimEnd();
 const values = {
   HARBOR_HOST: harborHost,
-  TAG: tag,
+  API_DIGEST: apiDigest,
+  WORKER_DIGEST: workerDigest,
   REGION: region,
   BUCKET: v("bucket"),
   JOBS_TABLE: v("jobs_table"),
@@ -145,7 +158,7 @@ const values = {
   MIN_WORKERS: opts.minWorkers,
   MAX_WORKERS: opts.maxWorkers,
   QUEUE_LENGTH: opts.queueLength,
-  COSIGN_PUB_INDENTED: cosignPub.split("\n").map((l) => " ".repeat(20) + l).join("\n"),
+  COSIGN_PUB_INDENTED: cosignPub.split("\n").map((l) => " ".repeat(12) + l).join("\n"),
 };
 const render = (file) => {
   const text = readFileSync(join(root, "k8s", file), "utf8").replace(/\{\{([A-Z_]+)\}\}/g, (_, k) => {

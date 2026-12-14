@@ -1,4 +1,4 @@
-# Values in {{DOUBLE_BRACES}} are filled in by scripts/deploy.mjs from `terraform output`.
+# Placeholders in double curly braces are filled in by scripts/deploy.mjs from `terraform output`.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -55,7 +55,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: api
-          image: "{{HARBOR_HOST}}/rfp/api:{{TAG}}"
+          image: "{{HARBOR_HOST}}/rfp/api@{{API_DIGEST}}"
           ports: [{ containerPort: 3000 }]
           envFrom: [{ configMapRef: { name: rfp-config } }]
           readinessProbe:
@@ -107,7 +107,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: worker
-          image: "{{HARBOR_HOST}}/rfp/worker:{{TAG}}"
+          image: "{{HARBOR_HOST}}/rfp/worker@{{WORKER_DIGEST}}"
           ports: [{ containerPort: 8080 }]
           envFrom: [{ configMapRef: { name: rfp-config } }]
           env:

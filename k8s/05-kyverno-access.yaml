@@ -1,0 +1,26 @@
+# The signature policy is namespaced, so Kyverno reads the registry credentials from the rfp namespace.
+# Grant it exactly one thing: read access to the one secret it needs.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kyverno-read-registry-secret
+  namespace: rfp
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["harbor-pull"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kyverno-read-registry-secret
+  namespace: rfp
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kyverno-read-registry-secret
+subjects:
+  - kind: ServiceAccount
+    name: kyverno-admission-controller
+    namespace: kyverno
