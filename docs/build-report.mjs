@@ -321,7 +321,7 @@ ${loadTable}
 <h3>Poison message</h3>${poisonText}
 <h3>Flaky model</h3>${flakyText}
 <h3>Duplicate uploads</h3>${dedupeText}
-${real ? `<h3>4.4 One real-model run</h3><p>${real.text}</p>` : ""}
+${real ? `<h3>4.4 One real-model run</h3><p>${real.text} The 518 s is far above the 40 s of the stand-in runs: the worker log showed the first two model choices answering <code>503 high demand</code>, and the application's fallback chain moved on to lighter models. It is one run on a free API key, so treat it as a smoke test of the real path, not as a latency figure.</p>` : ""}
 </section>
 
 <section class="pb">

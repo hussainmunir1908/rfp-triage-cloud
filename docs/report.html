@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Event-driven RFP analysis on AWS</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: #191919; font-size: 10.5pt; line-height: 1.5; }
+  h1 { font-size: 24pt; margin: 0 0 4px; line-height: 1.15; }
+  h2 { font-size: 15pt; margin: 22px 0 6px; border-bottom: 2px solid #257de0; padding-bottom: 3px; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; break-after: avoid; }
+  p { margin: 6px 0; text-align: justify; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f2f4f7; padding: 0 3px; border-radius: 3px; }
+  pre { background: #f2f4f7; padding: 8px 10px; border-radius: 6px; font-size: 8.6pt; overflow: hidden; white-space: pre-wrap; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.2pt; break-inside: avoid; }
+  th { background: #eef4fc; text-align: left; }
+  th, td { border: 1px solid #d5dbe3; padding: 4px 7px; vertical-align: top; }
+  figure { margin: 10px 0; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: #666666; margin-top: 2px; }
+  .cover { min-height: 235mm; display: flex; flex-direction: column; justify-content: center; }
+  .cover .sub { font-size: 13pt; color: #666666; margin: 6px 0 28px; }
+  .cover .meta { font-size: 11pt; line-height: 1.8; }
+  .pb { break-before: page; }
+  .note { border-left: 4px solid #f47230; background: #fff7f1; padding: 6px 10px; margin: 10px 0; break-inside: avoid; }
+  ul, ol { margin: 4px 0 6px 20px; padding: 0; }
+  li { margin: 2px 0; }
+</style></head><body>
+
+<section class="cover">
+  <h1>Event-driven RFP analysis on AWS<br>with a secured container supply chain</h1>
+  <div class="sub">S3, SQS, autoscaled containerized workers, DynamoDB, and a Harbor registry with vulnerability scanning, image signing and admission control</div>
+  <div class="meta"><strong>Cloud Computing semester project</strong><br>Hussain Munir<br>December 2026<br><br>
+  Repository: github.com/hussainmunir1908/rfp-triage-cloud (private until submission)</div>
+</section>
+
+<section class="pb">
+<h2>1. Summary</h2>
+<p>This project rebuilds an existing application, an RFP triage agent that reads a government request for proposals and returns a bid or no-bid recommendation with page-linked evidence, as an event-driven system on AWS. The original runs as a single serverless function on Vercel. The new version splits it into an <strong>API</strong> and a pool of <strong>queue workers</strong> that scale with load, and it routes every container image through a <strong>Harbor</strong> registry that scans it, requires it to be signed, and lets the cluster run only images that pass.</p>
+<p>The main results, all measured on the deployed system:</p>
+<ul>
+  <li>Under a burst of 60 simultaneous uploads, queue-driven autoscaling raised throughput from 1.5 to 13.1 jobs per minute (8.5×), growing from zero to 10 worker pods and from 2 to 5 nodes, with no failed jobs.</li>
+  <li>A worker killed in the middle of a job lost no work: the job was redelivered and finished by another worker.</li>
+  <li>The security pipeline stopped real problems. The first CI run was rejected by the scanner for 35 HIGH or CRITICAL vulnerabilities in packages bundled with the Node base image, and the cluster rejected 5 of 5 deliberately bad pods (unsigned, vulnerable, from a public registry, privileged, running as root) while admitting the legitimate one.</li>
+</ul>
+<div class="note"><strong>How the load tests were run.</strong> The free Gemini tier allows only about 20 requests per day per model, which cannot support a load test. For benchmarks the model call was replaced by a stand-in with a fixed 20 s latency per call (two calls per job, so about 40 s of processing, close to the real 30 to 60 s). Everything else, including PDF text verification, date parsing, the coverage sweep, risk scanning and scoring, ran unchanged. One further job was run through the same deployed infrastructure with the real Gemini model (Section 4.4). The benchmark figures below use the stand-in and should be read as measurements of the <em>platform</em>, not of the model.</div>
+</section>
+
+<section>
+<h2>2. Design</h2>
+<h3>2.1 Why split the application</h3>
+<p>The analysis takes 30 to 90 seconds because it waits on a large language model. Holding a web request open for that long ties up the web tier, loses the result if the connection drops, and cannot be scaled independently. The new design makes the web tier answer immediately with a job identifier and moves the long-running work to workers that pull from a queue. Because the work arrives through a durable queue, a burst of uploads waits its turn instead of failing, and a crashed worker simply causes redelivery.</p>
+
+<figure>
+<svg viewBox="0 0 700 330" width="100%" role="img" aria-label="Runtime architecture"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#666666"/></marker></defs>
+  <rect x="8" y="8" width="684" height="314" rx="10" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="18" y="24" font-size="9.5" fill="#666666">AWS eu-north-1  ·  VPC with public subnets, no NAT gateway</text>
+  <rect x="24" y="150" width="80" height="44" rx="6" fill="#eef4fc" stroke="#257de0" stroke-width="1.2"/>
+   <text x="64" y="170" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">Browser</text>
+   <text x="64" y="183" font-size="8.5" fill="#666666" text-anchor="middle">reads PDF text</text>
+  <rect x="140" y="150" width="96" height="44" rx="6" fill="#eef4fc" stroke="#257de0" stroke-width="1.2"/>
+   <text x="188" y="170" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">Load balancer</text>
+   <text x="188" y="183" font-size="8.5" fill="#666666" text-anchor="middle">HTTP :80</text>
+  <rect x="266" y="120" width="112" height="50" rx="6" fill="#eef4fc" stroke="#257de0" stroke-width="1.2"/>
+   <text x="322" y="143" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">API pods</text>
+   <text x="322" y="156" font-size="8.5" fill="#666666" text-anchor="middle">Next.js, 2 replicas</text>
+  <rect x="266" y="190" width="112" height="40" rx="6" fill="#f1faf6" stroke="#00b894" stroke-width="1.2"/>
+   <text x="322" y="208" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">DynamoDB</text>
+   <text x="322" y="221" font-size="8.5" fill="#666666" text-anchor="middle">job state + TTL</text>
+  <rect x="420" y="120" width="104" height="50" rx="6" fill="#f1faf6" stroke="#00b894" stroke-width="1.2"/>
+   <text x="472" y="143" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">S3 bucket</text>
+   <text x="472" y="156" font-size="8.5" fill="#666666" text-anchor="middle">uploads/ results/ cache/</text>
+  <rect x="420" y="36" width="104" height="44" rx="6" fill="#fff3ec" stroke="#f47230" stroke-width="1.2"/>
+   <text x="472" y="56" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">SQS queue</text>
+   <text x="472" y="69" font-size="8.5" fill="#666666" text-anchor="middle">visibility 120 s</text>
+  <rect x="560" y="36" width="112" height="44" rx="6" fill="#fff3ec" stroke="#f47230" stroke-width="1.2"/>
+   <text x="616" y="56" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">Dead-letter queue</text>
+   <text x="616" y="69" font-size="8.5" fill="#666666" text-anchor="middle">after 3 receives</text>
+  <rect x="540" y="120" width="132" height="60" rx="6" fill="#eef4fc" stroke="#257de0" stroke-width="1.2"/>
+   <text x="606" y="148" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">Worker pods</text>
+   <text x="606" y="161" font-size="8.5" fill="#666666" text-anchor="middle">0 to 10, one job each</text>
+  <rect x="540" y="215" width="132" height="40" rx="6" fill="#fff3ec" stroke="#f47230" stroke-width="1.2"/>
+   <text x="606" y="233" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">KEDA</text>
+   <text x="606" y="246" font-size="8.5" fill="#666666" text-anchor="middle">scales on queue depth</text>
+  <rect x="420" y="215" width="96" height="40" rx="6" fill="#fff3ec" stroke="#f47230" stroke-width="1.2"/>
+   <text x="468" y="233" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">Cluster autoscaler</text>
+   <text x="468" y="246" font-size="8.5" fill="#666666" text-anchor="middle">adds / removes nodes</text>
+  <rect x="24" y="262" width="160" height="44" rx="6" fill="#f7f7f7" stroke="#666666" stroke-width="1.2"/>
+   <text x="104" y="282" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">Gemini API</text>
+   <text x="104" y="295" font-size="8.5" fill="#666666" text-anchor="middle">(mock model in load tests)</text>
+  <line x1="104" y1="172" x2="140" y2="172" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/>
+  <line x1="236" y1="172" x2="266" y2="150" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/>
+  <line x1="378" y1="145" x2="420" y2="145" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/><text x="399" y="141" font-size="8.5" fill="#666666" text-anchor="middle">1 put upload</text>
+  <line x1="322" y1="170" x2="322" y2="190" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/><text x="322" y="176" font-size="8.5" fill="#666666" text-anchor="middle">2 job row</text>
+  <line x1="472" y1="120" x2="472" y2="80" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/><text x="472" y="96" font-size="8.5" fill="#666666" text-anchor="middle">3 event</text>
+  <line x1="524" y1="58" x2="560" y2="58" stroke="#666666" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+  <line x1="524" y1="70" x2="580" y2="120" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/><text x="552" y="91" font-size="8.5" fill="#666666" text-anchor="middle">4 receive</text>
+  <line x1="540" y1="160" x2="524" y2="150" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/>
+  <line x1="606" y1="180" x2="606" y2="215" stroke="#666666" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+  <line x1="540" y1="235" x2="516" y2="235" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/>
+  <line x1="540" y1="170" x2="378" y2="212" stroke="#666666" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ah)"/><text x="459" y="187" font-size="8.5" fill="#666666" text-anchor="middle">5 state</text>
+  <line x1="580" y1="180" x2="184" y2="280" stroke="#666666" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ah)"/><text x="382" y="226" font-size="8.5" fill="#666666" text-anchor="middle">6 model calls</text>
+</svg><figcaption>Figure 1. Runtime architecture. Numbers show the order of a request: (1) the API writes the upload to S3, (2) it records the job in DynamoDB, (3) S3 emits an object-created event that becomes an SQS message, (4) a worker receives it, (5) the worker records progress and the result, (6) the worker calls the model.</figcaption></figure>
+
+<h3>2.2 Components</h3>
+<table><thead><tr><th>Component</th><th>Technology</th><th>Role</th></tr></thead><tbody><tr><td>Web UI and API</td><td>Next.js in a container, 2 replicas behind a load balancer</td><td>Serves the unchanged UI. <code>POST /api/jobs</code> stores the upload and returns 202; <code>GET /api/jobs/:id</code> returns status and, when finished, the report.</td></tr><tr><td>Upload store</td><td>S3 (private, encrypted, 7-day lifecycle)</td><td>Holds uploads, finished reports and a content-addressed result cache. An object-created event on <code>uploads/</code> publishes to SQS.</td></tr><tr><td>Queue</td><td>SQS with a dead-letter queue</td><td>Decouples upload from processing. 120 s visibility timeout, long polling, 3 deliveries before dead-lettering.</td></tr><tr><td>Workers</td><td>Node container, one job per pod at a time</td><td>Pull a message, claim the job, run the analysis, write the report, delete the message. Scale from 0 to 10.</td></tr><tr><td>Job state</td><td>DynamoDB (on demand, TTL)</td><td>One row per job: status, stage, attempts, timestamps. Conditional updates make claiming safe.</td></tr><tr><td>Pod autoscaling</td><td>KEDA, <code>aws-sqs-queue</code> scaler</td><td>Targets about one worker per two messages waiting or in flight; scales to zero when idle.</td></tr><tr><td>Node autoscaling</td><td>Cluster Autoscaler on a managed spot node group</td><td>Adds nodes when pods cannot be scheduled and removes idle ones.</td></tr><tr><td>Registry</td><td>Harbor on one EC2 instance, Trivy scanner</td><td>Stores images, scans on push, refuses to serve vulnerable or unsigned images.</td></tr><tr><td>Admission control</td><td>Kyverno 1.20 (CEL policies) and Pod Security admission</td><td>Admit only signed images from Harbor and hardened pods in the application namespace.</td></tr><tr><td>Infrastructure as code</td><td>Terraform</td><td>All AWS resources; the cluster and Harbor can each be switched off without touching the data plane.</td></tr></tbody></table>
+
+<h3>2.3 Making the worker reliable</h3>
+<ul>
+  <li><strong>At-least-once delivery, idempotent processing.</strong> Claiming a job is a conditional DynamoDB update that fails once the job is finished, so a redelivered message for a finished job is acknowledged and ignored.</li>
+  <li><strong>Heartbeat.</strong> While a job runs, the worker renews the message's visibility timeout every 60 s. If the process dies, the heartbeat stops and SQS redelivers within the timeout.</li>
+  <li><strong>Back-off and dead-lettering.</strong> Transient failures return the message with a short delay (20 s; 180 s for a model quota error). On the third failure the job is marked failed and the message is left to move to the dead-letter queue, where a reconciler also fails any job whose message ended up there.</li>
+  <li><strong>Permanent errors are not retried.</strong> An unreadable document fails immediately with a readable error.</li>
+  <li><strong>Graceful shutdown.</strong> On SIGTERM (scale-down or rollout) a worker stops polling and finishes its current job; the pod has a 330 s grace period.</li>
+  <li><strong>Result cache.</strong> Documents are keyed by a SHA-256 of their text, so a repeated upload returns the stored report without calling the model. This also protects the free model quota.</li>
+</ul>
+</section>
+
+<section class="pb">
+<h2>3. The container supply chain</h2>
+<p>Every image that can run in the cluster takes the same path, shown in Figure 2. Nothing is deployed by hand-building an image on a laptop.</p>
+<figure>
+<svg viewBox="0 0 700 150" width="100%" role="img" aria-label="Image supply chain"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#666666"/></marker></defs>
+  <rect x="8" y="40" width="74" height="50" rx="6" fill="#eef4fc" stroke="#257de0" stroke-width="1.2"/>
+   <text x="45" y="63" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">git push</text>
+   <text x="45" y="76" font-size="8.5" fill="#666666" text-anchor="middle">main</text>
+  <rect x="104" y="40" width="74" height="50" rx="6" fill="#eef4fc" stroke="#257de0" stroke-width="1.2"/>
+   <text x="141" y="63" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">Tests</text>
+   <text x="141" y="76" font-size="8.5" fill="#666666" text-anchor="middle">typecheck + 87</text>
+  <rect x="200" y="40" width="74" height="50" rx="6" fill="#eef4fc" stroke="#257de0" stroke-width="1.2"/>
+   <text x="237" y="63" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">Build</text>
+   <text x="237" y="76" font-size="8.5" fill="#666666" text-anchor="middle">2 images</text>
+  <rect x="296" y="40" width="82" height="50" rx="6" fill="#fff3ec" stroke="#f47230" stroke-width="1.2"/>
+   <text x="337" y="63" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">Trivy gate</text>
+   <text x="337" y="76" font-size="8.5" fill="#666666" text-anchor="middle">HIGH/CRIT fails</text>
+  <rect x="400" y="40" width="74" height="50" rx="6" fill="#eef4fc" stroke="#257de0" stroke-width="1.2"/>
+   <text x="437" y="63" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">Push</text>
+   <text x="437" y="76" font-size="8.5" fill="#666666" text-anchor="middle">Harbor rfp/*</text>
+  <rect x="496" y="40" width="86" height="50" rx="6" fill="#fff3ec" stroke="#f47230" stroke-width="1.2"/>
+   <text x="539" y="63" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">Harbor scan</text>
+   <text x="539" y="76" font-size="8.5" fill="#666666" text-anchor="middle">second gate</text>
+  <rect x="604" y="40" width="88" height="50" rx="6" fill="#f1faf6" stroke="#00b894" stroke-width="1.2"/>
+   <text x="648" y="63" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">cosign sign</text>
+   <text x="648" y="76" font-size="8.5" fill="#666666" text-anchor="middle">then verify</text>
+  <line x1="82" y1="65" x2="104" y2="65" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/><line x1="178" y1="65" x2="200" y2="65" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/><line x1="274" y1="65" x2="296" y2="65" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/><line x1="378" y1="65" x2="400" y2="65" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/><line x1="474" y1="65" x2="496" y2="65" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/><line x1="582" y1="65" x2="604" y2="65" stroke="#666666" stroke-width="1.3"  marker-end="url(#ah)"/>
+  <rect x="150" y="108" width="400" height="34" rx="6" fill="#f1faf6" stroke="#00b894" stroke-width="1.2"/>
+   <text x="350" y="128" font-size="10.5" font-weight="600" fill="#191919" text-anchor="middle">Cluster admission (Kyverno): signed by the CI key, from our Harbor, hardened pod</text>
+   
+  <line x1="648" y1="90" x2="520" y2="108" stroke="#666666" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ah)"/><text x="584" y="95" font-size="8.5" fill="#666666" text-anchor="middle">deploy by digest</text>
+</svg><figcaption>Figure 2. From commit to running pod. Two independent scanners gate the image, the CI key signs only what passed, and the cluster verifies that signature at admission.</figcaption></figure>
+<ol>
+  <li><strong>Build</strong> in GitHub Actions from multi-stage Dockerfiles. The worker image is a single bundled file with no <code>node_modules</code>; both images run as a numeric non-root user.</li>
+  <li><strong>Scan in CI</strong> with Trivy before anything is pushed. Fixable HIGH or CRITICAL findings fail the build. A CycloneDX software bill of materials is stored with each run.</li>
+  <li><strong>Push to Harbor</strong>, which scans the pushed image again with its own Trivy. A script reads Harbor's result and fails the pipeline on HIGH or CRITICAL findings. The Harbor project is also configured to refuse to serve such an image.</li>
+  <li><strong>Sign</strong> the image digest with cosign (a key pair generated for the project; the private key exists only as a CI secret) and verify the signature straight away. Harbor is set to refuse to serve unsigned images.</li>
+  <li><strong>Admit</strong> only what verifies. A Kyverno policy checks the cosign signature against the public key committed in the repository; a second policy requires images to come from our Harbor project and pods to be non-privileged, non-root, with privilege escalation disabled. The deploy script pins images by digest so the verified bytes are exactly the bytes that run.</li>
+</ol>
+<h3>3.1 What the pipeline caught</h3>
+<p>The first image build was stopped by the CI scanner with <strong>35 findings (34 HIGH, 1 CRITICAL)</strong>, for example in <code>cross-spawn</code> and <code>brace-expansion</code>. They were not in the application: they belonged to the copy of npm that ships inside the <code>node:22-alpine</code> base image, which the runtime never uses. Removing the package managers from the runtime stage and applying the current Alpine patches brought both images to 0 critical, 0 high and 0 medium findings in Harbor's scan. This is the control working as intended, and a concrete example of why a registry gate is worth having.</p>
+<h3>3.2 Admission control test</h3>
+<p>Six pods were submitted to the application namespace: one legitimate, five bad. Two extra images were pushed on purpose and never signed: a clean one, and one built on an end-of-life Alpine release with many known vulnerabilities.</p>
+<table><thead><tr><th>Pod submitted to the cluster</th><th>Why it is bad (or good)</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td>signed-clean</td><td>Signed by CI, from Harbor, hardened</td><td>ADMITTED</td><td><strong>ADMITTED</strong> ✓</td></tr><tr><td>unsigned-image</td><td>Clean image from Harbor but never signed</td><td>DENIED</td><td><strong>DENIED</strong> ✓</td></tr><tr><td>vulnerable-image</td><td>End-of-life base with known CVEs, never signed</td><td>DENIED</td><td><strong>DENIED</strong> ✓</td></tr><tr><td>public-registry-image</td><td>Image pulled from Docker Hub, not our Harbor</td><td>DENIED</td><td><strong>DENIED</strong> ✓</td></tr><tr><td>privileged-container</td><td>Signed image but asks for privileged mode</td><td>DENIED</td><td><strong>DENIED</strong> ✓</td></tr><tr><td>runs-as-root</td><td>Signed image but forced to run as root</td><td>DENIED</td><td><strong>DENIED</strong> ✓</td></tr></tbody></table>
+<p>The cluster also enforces Kubernetes' own Pod Security admission (baseline) in this namespace. The privileged pod was stopped by that layer before our policy was consulted, which is defence in depth rather than a gap. The unsigned image was refused twice over: by the cluster policy, and by Harbor itself, which answered the digest lookup with <code>The image is not signed by cosign</code>.</p>
+</section>
+
+<section class="pb">
+<h2>4. Evaluation</h2>
+<h3>4.1 Method</h3>
+<ul>
+  <li>Each document was unique (so the cache could not help), 30 pages, with 14 obligation sentences per page so verification and the coverage sweep did real work.</li>
+  <li>Jobs were submitted through the public load balancer by 10 concurrent clients. Per-job timestamps (created, started, finished) come from DynamoDB; queue depth, worker count and node count were sampled every 5 s.</li>
+  <li>Baseline: autoscaling pinned to exactly one worker, 10 jobs. Autoscaled: 0 to 10 workers, target about 2 messages per worker, 60 jobs, started from zero running workers.</li>
+  <li>Hardware: managed node group of spot <code>m7i-flex.large</code> and <code>c7i-flex.large</code> instances (this AWS account is on the free plan, which restricts instance types), starting at 2 nodes with a maximum of 6.</li>
+</ul>
+<h3>4.2 Scaling under a burst</h3>
+<figure>
+  <svg viewBox="0 0 640 150" width="100%" role="img" aria-label="Messages in the queue (waiting + being processed)">
+    <text x="44" y="13" font-size="11" font-weight="600" fill="#191919">Messages in the queue (waiting + being processed)</text>
+    <line x1="44" x2="550" y1="124" y2="124" stroke="#e6e6e6" stroke-width="1"/><text x="38" y="127" font-size="9" fill="#666666" text-anchor="end">0</text><line x1="44" x2="550" y1="73" y2="73" stroke="#e6e6e6" stroke-width="1"/><text x="38" y="76" font-size="9" fill="#666666" text-anchor="end">33</text><line x1="44" x2="550" y1="22" y2="22" stroke="#e6e6e6" stroke-width="1"/><text x="38" y="25" font-size="9" fill="#666666" text-anchor="end">66</text>
+    <text x="44" y="142" font-size="9" fill="#666666" text-anchor="middle">0s</text><text x="145.56600361663652" y="142" font-size="9" fill="#666666" text-anchor="middle">111s</text><text x="246.21699819168174" y="142" font-size="9" fill="#666666" text-anchor="middle">221s</text><text x="347.78300180831826" y="142" font-size="9" fill="#666666" text-anchor="middle">332s</text><text x="448.4339963833635" y="142" font-size="9" fill="#666666" text-anchor="middle">442s</text><text x="550" y="142" font-size="9" fill="#666666" text-anchor="middle">553s</text>
+    <path d="M52.23508137432188,124 L60.47016274864376,31.27272727272728 L69.62025316455696,31.27272727272728 L77.85533453887885,124 L86.09041591320073,31.27272727272728 L94.32549728752261,31.27272727272728 L102.56057866184449,31.27272727272728 L110.79566003616637,31.27272727272728 L119.03074141048825,31.27272727272728 L127.26582278481013,31.27272727272728 L136.41591320072334,31.27272727272728 L144.65099457504522,39 L152.8860759493671,43.63636363636364 L161.12115732368898,45.18181818181819 L169.35623869801086,48.272727272727266 L177.59132007233273,52.90909090909091 L185.82640144665461,43.63636363636364 L194.0614828209765,54.45454545454545 L202.29656419529837,65.27272727272727 L211.44665461121159,65.27272727272727 L219.68173598553346,60.63636363636363 L227.91681735985532,63.72727272727273 L236.15189873417722,71.45454545454545 L244.3869801084991,77.63636363636364 L252.62206148282098,86.9090909090909 L260.85714285714283,88.45454545454545 L269.09222423146474,76.0909090909091 L278.24231464737795,93.0909090909091 L286.47739602169986,96.18181818181819 L294.7124773960217,91.54545454545455 L302.9475587703436,99.27272727272728 L312.0976491862568,100.81818181818181 L320.3327305605787,111.63636363636364 L328.56781193490053,116.27272727272727 L337.71790235081374,120.9090909090909 L345.9529837251356,124 L354.1880650994575,116.27272727272727 L363.3381555153707,124 L371.5732368896926,124 L379.8083182640145,124 L388.0433996383363,124 L397.19349005424954,124 L405.42857142857144,124 L413.66365280289335,124 L421.8987341772152,124 L431.04882459312836,124 L439.28390596745027,124 L447.5189873417722,124 L455.754068716094,124 L464.90415913200724,124 L473.1392405063291,124 L481.374321880651,124 L489.6094032549729,124 L498.75949367088606,124 L507.90958408679927,124 L516.1446654611211,124 L524.379746835443,124 L532.6148282097649,124 L541.7649186256781,124 L550,124" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="550" cy="124" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+    <text x="558" y="127" font-size="10" fill="#191919">queue</text>
+    <text x="558" y="26" font-size="9" fill="#666666">messages</text>
+  </svg>
+  <svg viewBox="0 0 640 150" width="100%" role="img" aria-label="Worker pods ready">
+    <text x="44" y="13" font-size="11" font-weight="600" fill="#191919">Worker pods ready</text>
+    <line x1="44" x2="550" y1="124" y2="124" stroke="#e6e6e6" stroke-width="1"/><text x="38" y="127" font-size="9" fill="#666666" text-anchor="end">0</text><line x1="44" x2="550" y1="68.36363636363637" y2="68.36363636363637" stroke="#e6e6e6" stroke-width="1"/><text x="38" y="71.36363636363637" font-size="9" fill="#666666" text-anchor="end">6</text><line x1="44" x2="550" y1="22" y2="22" stroke="#e6e6e6" stroke-width="1"/><text x="38" y="25" font-size="9" fill="#666666" text-anchor="end">11</text>
+    <text x="44" y="142" font-size="9" fill="#666666" text-anchor="middle">0s</text><text x="145.56600361663652" y="142" font-size="9" fill="#666666" text-anchor="middle">111s</text><text x="246.21699819168174" y="142" font-size="9" fill="#666666" text-anchor="middle">221s</text><text x="347.78300180831826" y="142" font-size="9" fill="#666666" text-anchor="middle">332s</text><text x="448.4339963833635" y="142" font-size="9" fill="#666666" text-anchor="middle">442s</text><text x="550" y="142" font-size="9" fill="#666666" text-anchor="middle">553s</text>
+    <path d="M52.23508137432188,124 H60.47016274864376 V124 H69.62025316455696 V124 H77.85533453887885 V124 H86.09041591320073 V114.72727272727272 H94.32549728752261 V77.63636363636364 H102.56057866184449 V40.54545454545455 H110.79566003616637 V40.54545454545455 H119.03074141048825 V40.54545454545455 H127.26582278481013 V40.54545454545455 H136.41591320072334 V40.54545454545455 H144.65099457504522 V40.54545454545455 H152.8860759493671 V31.27272727272728 H161.12115732368898 V31.27272727272728 H169.35623869801086 V31.27272727272728 H177.59132007233273 V31.27272727272728 H185.82640144665461 V31.27272727272728 H194.0614828209765 V31.27272727272728 H202.29656419529837 V31.27272727272728 H211.44665461121159 V31.27272727272728 H219.68173598553346 V31.27272727272728 H227.91681735985532 V31.27272727272728 H236.15189873417722 V31.27272727272728 H244.3869801084991 V31.27272727272728 H252.62206148282098 V31.27272727272728 H260.85714285714283 V31.27272727272728 H269.09222423146474 V31.27272727272728 H278.24231464737795 V31.27272727272728 H286.47739602169986 V31.27272727272728 H294.7124773960217 V31.27272727272728 H302.9475587703436 V31.27272727272728 H312.0976491862568 V31.27272727272728 H320.3327305605787 V31.27272727272728 H328.56781193490053 V31.27272727272728 H337.71790235081374 V31.27272727272728 H345.9529837251356 V31.27272727272728 H354.1880650994575 V31.27272727272728 H363.3381555153707 V49.81818181818181 H371.5732368896926 V49.81818181818181 H379.8083182640145 V49.81818181818181 H388.0433996383363 V49.81818181818181 H397.19349005424954 V49.81818181818181 H405.42857142857144 V49.81818181818181 H413.66365280289335 V49.81818181818181 H421.8987341772152 V68.36363636363637 H431.04882459312836 V68.36363636363637 H439.28390596745027 V124 H447.5189873417722 V124 H455.754068716094 V124 H464.90415913200724 V124 H473.1392405063291 V124 H481.374321880651 V124 H489.6094032549729 V124 H498.75949367088606 V124 H507.90958408679927 V124 H516.1446654611211 V124 H524.379746835443 V124 H532.6148282097649 V124 H541.7649186256781 V124 H550 V124" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="550" cy="124" r="3.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+    <text x="558" y="127" font-size="10" fill="#191919">workers</text>
+    <text x="558" y="26" font-size="9" fill="#666666">pods</text>
+  </svg>
+  <svg viewBox="0 0 640 150" width="100%" role="img" aria-label="Cluster nodes ready">
+    <text x="44" y="13" font-size="11" font-weight="600" fill="#191919">Cluster nodes ready</text>
+    <line x1="44" x2="550" y1="124" y2="124" stroke="#e6e6e6" stroke-width="1"/><text x="38" y="127" font-size="9" fill="#666666" text-anchor="end">0</text><line x1="44" x2="550" y1="73" y2="73" stroke="#e6e6e6" stroke-width="1"/><text x="38" y="76" font-size="9" fill="#666666" text-anchor="end">3</text><line x1="44" x2="550" y1="22" y2="22" stroke="#e6e6e6" stroke-width="1"/><text x="38" y="25" font-size="9" fill="#666666" text-anchor="end">6</text>
+    <text x="44" y="142" font-size="9" fill="#666666" text-anchor="middle">0s</text><text x="145.56600361663652" y="142" font-size="9" fill="#666666" text-anchor="middle">111s</text><text x="246.21699819168174" y="142" font-size="9" fill="#666666" text-anchor="middle">221s</text><text x="347.78300180831826" y="142" font-size="9" fill="#666666" text-anchor="middle">332s</text><text x="448.4339963833635" y="142" font-size="9" fill="#666666" text-anchor="middle">442s</text><text x="550" y="142" font-size="9" fill="#666666" text-anchor="middle">553s</text>
+    <path d="M52.23508137432188,90 H60.47016274864376 V90 H69.62025316455696 V90 H77.85533453887885 V90 H86.09041591320073 V90 H94.32549728752261 V90 H102.56057866184449 V90 H110.79566003616637 V90 H119.03074141048825 V90 H127.26582278481013 V90 H136.41591320072334 V90 H144.65099457504522 V73 H152.8860759493671 V73 H161.12115732368898 V73 H169.35623869801086 V73 H177.59132007233273 V73 H185.82640144665461 V56 H194.0614828209765 V56 H202.29656419529837 V56 H211.44665461121159 V56 H219.68173598553346 V56 H227.91681735985532 V56 H236.15189873417722 V56 H244.3869801084991 V56 H252.62206148282098 V56 H260.85714285714283 V56 H269.09222423146474 V39 H278.24231464737795 V39 H286.47739602169986 V39 H294.7124773960217 V39 H302.9475587703436 V39 H312.0976491862568 V39 H320.3327305605787 V39 H328.56781193490053 V39 H337.71790235081374 V39 H345.9529837251356 V56 H354.1880650994575 V56 H363.3381555153707 V73 H371.5732368896926 V73 H379.8083182640145 V73 H388.0433996383363 V73 H397.19349005424954 V73 H405.42857142857144 V73 H413.66365280289335 V73 H421.8987341772152 V56 H431.04882459312836 V56 H439.28390596745027 V56 H447.5189873417722 V56 H455.754068716094 V56 H464.90415913200724 V56 H473.1392405063291 V56 H481.374321880651 V56 H489.6094032549729 V56 H498.75949367088606 V56 H507.90958408679927 V73 H516.1446654611211 V73 H524.379746835443 V73 H532.6148282097649 V73 H541.7649186256781 V73 H550 V73" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="550" cy="73" r="3.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+    <text x="558" y="76" font-size="10" fill="#191919">nodes</text>
+    <text x="558" y="26" font-size="9" fill="#666666">nodes</text>
+  </svg><figcaption>Figure 3. One run of 60 simultaneous uploads. Each chart has its own scale. Workers start from zero, rise to 10, and the node group grows to carry them; after the queue drains, both fall back.</figcaption></figure>
+<figure>
+  <svg viewBox="0 0 640 94" width="100%" role="img" aria-label="Throughput (completed jobs per minute)">
+    <text x="150" y="14" font-size="11" font-weight="600" fill="#191919">Throughput (completed jobs per minute)</text>
+    <text x="142" y="41" font-size="10" fill="#191919" text-anchor="end">1 fixed worker</text>
+      <rect x="150" y="30" width="46.73385275519422" height="16" rx="3" fill="#257de0"/>
+      <text x="202.73385275519422" y="42" font-size="10" fill="#191919">1.5 jobs/min</text><text x="142" y="71" font-size="10" fill="#191919" text-anchor="end">Autoscaled, up to 10</text>
+      <rect x="150" y="60" width="398.14814814814804" height="16" rx="3" fill="#f47230"/>
+      <text x="554.148148148148" y="72" font-size="10" fill="#191919">13.1 jobs/min</text>
+  </svg>
+  <svg viewBox="0 0 640 94" width="100%" role="img" aria-label="Time from upload to finished report, 95th percentile">
+    <text x="150" y="14" font-size="11" font-weight="600" fill="#191919">Time from upload to finished report, 95th percentile</text>
+    <text x="142" y="41" font-size="10" fill="#191919" text-anchor="end">1 fixed worker (10 jobs)</text>
+      <rect x="150" y="30" width="398.14814814814815" height="16" rx="3" fill="#257de0"/>
+      <text x="554.1481481481482" y="42" font-size="10" fill="#191919">390 s</text><text x="142" y="71" font-size="10" fill="#191919" text-anchor="end">Autoscaled (60 jobs)</text>
+      <rect x="150" y="60" width="306.5339799888489" height="16" rx="3" fill="#f47230"/>
+      <text x="462.5339799888489" y="72" font-size="10" fill="#191919">300 s</text>
+  </svg><figcaption>Figure 4. Throughput and tail latency. The two runs submitted different numbers of jobs, so throughput is the fair comparison; the latency bars show how long the slowest 5% waited in each run.</figcaption></figure>
+<table><thead><tr><th>Metric</th><th>1 fixed worker</th><th>Autoscaled (0 to 10)</th></tr></thead><tbody><tr><td>Jobs submitted at once</td><td>10</td><td>60</td></tr><tr><td>Completed / failed</td><td>10 / 0</td><td>60 / 0</td></tr><tr><td>Makespan (first submit to last finish)</td><td>6 min 31 s</td><td>5 min 10 s</td></tr><tr><td>Throughput</td><td>1.5 jobs/min</td><td>13.1 jobs/min</td></tr><tr><td>Queue wait, median / 95th pct</td><td>164.8 s / 350.3 s</td><td>156.4 s / 258.8 s</td></tr><tr><td>Processing time per job, median / 95th pct</td><td>38.2 s / 45.6 s</td><td>40.2 s / 45.6 s</td></tr><tr><td>Total latency, median / 95th pct</td><td>205.9 s / 390.1 s</td><td>196.4 s / 300.3 s</td></tr><tr><td>Peak worker pods / peak nodes</td><td>1 / 2</td><td>10 / 5</td></tr><tr><td>Cold start: first worker ready after</td><td>n/a (always on)</td><td>46 s</td></tr><tr><td>Scaled back to zero workers after</td><td>n/a</td><td>432 s from start</td></tr><tr><td>API accept latency, median / 95th pct</td><td>1148 ms / 1862 ms</td><td>786 ms / 1698 ms</td></tr></tbody></table>
+<p>Autoscaling delivered <strong>8.5×</strong> the throughput of a single worker with a peak of 10 workers, which is 85% of the ideal 10×. Processing one job takes about the same time in both runs (38.2 s against 40.2 s median), so the gain comes from parallelism and not from faster workers. At the baseline rate, the same 60 jobs would have taken about 38 min 58 s, against 5 min 10 s measured.</p>
+<p>The median queue wait is similar in the two runs (164.8 s against 156.4 s) but that comparison is misleading: the autoscaled run queued six times as many jobs. What it shows is that the system absorbed a burst six times larger in less total time. The first worker was ready 46 s after the burst began, which is the price of scaling to zero; setting a minimum of one worker would remove it at a small standing cost.</p>
+
+<h3>4.3 Failure tests</h3>
+<h3>Worker crash in the middle of a job</h3><p>A worker pod was force-killed (SIGKILL, no graceful shutdown) a few seconds after it started a job, while 5 other jobs were in flight. The job's message stayed invisible until its visibility timeout (120 s) ran out, was redelivered, claimed by another worker (attempts = <strong>2</strong>) and completed. No work was lost: all 6 jobs ended in status done (yes), and only the killed job needed a retry.</p>
+     <p>The test was run twice. In the second, instrumented run (queue depth, pod count and the job's state sampled every 3 s) the job finished <strong>148.4 s</strong> after the kill: the second attempt began about 116.9 s after the kill, consistent with the 120 s timeout, followed by about 35 s of processing. In the first run the same job took <strong>276.1 s</strong>, roughly two minutes longer. I did not capture enough in that run to explain the difference (its worker logs were gone by the time I looked), so I report it as measured: recovery time is bounded by the visibility timeout plus the time for a worker to be polling, and it can be longer than the best case.</p>
+<h3>Poison message</h3><p>One document that the (mock) model always rejects was submitted together with 4 ordinary documents. The poison job was attempted <strong>3</strong> times and ended <strong>failed</strong>; the ordinary jobs were unaffected (4 of 4 done). The dead-letter queue held 1 messages before the test and 2 after it.</p>
+<h3>Flaky model</h3><p>With 30% of model calls failing, 30 jobs were submitted at once: <strong>25 completed</strong>, 5 failed after exhausting their 3 attempts, and 17 needed more than one attempt.</p>
+<h3>Duplicate uploads</h3><p>The same document was uploaded 8 times at once, then 8 more times after the first batch finished. In the simultaneous burst, 4 of 8 were served from the result cache (the others were already being analysed in parallel, so they could not benefit). In the repeat batch, <strong>8 of 8</strong> were served from cache, with latencies of 0.6, 0.8, 1.2, 1.2, 1.3, 1.3, 0.7, 1.3 s instead of about 40 s.</p>
+<h3>4.4 One real-model run</h3><p>A real PDF (3 pages, a fictitious state permit-portal RFP written for this test) was uploaded through the public API with the workers switched to the real Gemini model. It finished in 518 s with model <code>gemini-3.5-flash-lite / gemini-3.1-flash-lite</code>: decision <strong>NO_BID</strong>, fit score 0/10, 20 requirements extracted, 6 dates, 5 risk clauses flagged by the rule-based scanner, and 34 of 34 quotes verified against the PDF text. Detected proposal deadline: 2027-02-15 (superseded), 2027-02-22. This shows the real model path works on the deployed platform; it is a single run and says nothing about throughput. The 518 s is far above the 40 s of the stand-in runs: the worker log showed the first two model choices answering <code>503 high demand</code>, and the application's fallback chain moved on to lighter models. It is one run on a free API key, so treat it as a smoke test of the real path, not as a latency figure.</p>
+</section>
+
+<section class="pb">
+<h2>5. Cost</h2>
+<p>Costs are discussed qualitatively in this version.</p>
+<p>Everything was designed to be cheap to leave idle. The data plane (S3, SQS, DynamoDB, all billed per request) costs almost nothing when unused. Harbor is one instance. The expensive parts are the EKS control plane, billed at a flat hourly rate, and the worker nodes, which are spot instances. Both can be switched off independently with a single Terraform variable, and <code>terraform destroy</code> removes everything.</p>
+
+<h2>6. Problems found along the way</h2>
+<p>Several things failed on first contact with the real system. They are listed because they shaped the final design.</p>
+<ul>
+  <li><strong>Free-plan restrictions.</strong> The first Harbor instance type was rejected because the account allows only free-tier-eligible types; Harbor moved to <code>m7i-flex.large</code> (8 GB) and the node group to flex types.</li>
+  <li><strong>Missing <code>s3:ListBucket</code>.</strong> S3 reports "access denied" instead of "not found" for a missing key when the caller cannot list the bucket. The worker's very first cache lookup therefore failed, and the job went through all three attempts and failed. The failure path worked, but the permission was missing.</li>
+  <li><strong>Kyverno 1.20 removed the classic policy format.</strong> The initial <code>ClusterPolicy</code> files were refused outright and had to be rewritten as CEL-based <code>NamespacedImageValidatingPolicy</code> and <code>NamespacedValidatingPolicy</code> objects. Namespaced policies read the registry credentials from their own namespace, which needed a narrowly scoped Role (<code>get</code> on one named secret).</li>
+  <li><strong>KEDA authentication.</strong> A wrong <code>identityOwner</code> value made KEDA fall back to static keys and report "awsAccessKeyID not found". KEDA also ignored a metadata-only change and needed a real spec change to re-reconcile.</li>
+  <li><strong>A test that did not test what it claimed.</strong> The first "privileged container" test pod was invalid on its own, so Kubernetes rejected it before any policy ran. It was rewritten so a policy layer had to be the one to stop it.</li>
+  <li><strong>Dead-letter clean-up looped on an error.</strong> The worker hides a dead-lettered message for 12 hours so it stays inspectable. SQS counts that limit from the moment the message was received, so asking for exactly 12 hours is refused. This only showed up in the worker log during the real-model run (<code>dlq_reconcile_error</code> once a minute); the jobs themselves were already marked failed, so no test caught it. The hide time is now 43,000 seconds.</li>
+  <li><strong>Slow network to a release CDN.</strong> Downloading a signing tool locally ran at a few kilobytes per second. The signing key pair was generated on the Harbor instance through SSM instead, and the private key went straight into CI secrets.</li>
+</ul>
+
+<h2>7. Limitations</h2>
+<ul>
+  <li>The load-test numbers use a stand-in for the language model. They measure the platform; real model latency, rate limits and failures will add variability.</li>
+  <li>The API is served over plain HTTP from a load balancer with no domain or certificate, and there is no authentication on the job endpoints. Job identifiers are random UUIDs, but anyone with one can read the report. A production deployment would add TLS, a domain and an identity layer.</li>
+  <li>Harbor is a single instance with a single disk: no high availability, and its certificate is a 90-day Let's Encrypt certificate with no automatic renewal configured.</li>
+  <li>Signing uses a long-lived key kept as a CI secret, with transparency-log upload disabled so the check does not depend on a public service. Keyless signing tied to the CI workflow's identity would be stronger.</li>
+  <li>SSM keeps the output of the key-generation command in its history; the key should be rotated if that history is considered exposed.</li>
+  <li>Only one region and one availability-zone layout were tested, and the benchmark covers one document size.</li>
+</ul>
+
+<h2>8. Reproducing this</h2>
+<pre>terraform -chdir=terraform apply                 # data plane, Harbor, EKS
+node scripts/harbor-bootstrap.mjs --github-repo owner/repo --write-pull-secret .secrets/harbor-pull.json
+node scripts/generate-signing-key.mjs --instance &lt;harbor instance&gt; --github-repo owner/repo
+git push                                          # CI builds, scans, signs
+node scripts/deploy.mjs --tag &lt;commit sha&gt; --llm mock
+node bench/load.mjs --label autoscaled-60 --jobs 60
+node bench/failures.mjs --scenario crash          # also: poison, dedupe, flaky
+node bench/admission.mjs --tag &lt;commit sha&gt;
+terraform -chdir=terraform destroy                # stop all cost</pre>
+<h2>9. Conclusion</h2>
+<p>Turning a long-running request into queued work made the system scale with load, survive worker failure and absorb bursts, and the supply-chain controls added confidence that only reviewed, scanned and signed code runs. The measurements support those claims for the platform; whether the same holds at production scale with the real model is the natural next experiment.</p>
+</section>
+</body></html>

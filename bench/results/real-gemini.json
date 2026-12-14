@@ -1,0 +1,739 @@
+{
+  "text": "A real PDF (3 pages, a fictitious state permit-portal RFP written for this test) was uploaded through the public API with the workers switched to the real Gemini model. It finished in 518 s with model <code>gemini-3.5-flash-lite / gemini-3.1-flash-lite</code>: decision <strong>NO_BID</strong>, fit score 0/10, 20 requirements extracted, 6 dates, 5 risk clauses flagged by the rule-based scanner, and 34 of 34 quotes verified against the PDF text. Detected proposal deadline: 2027-02-15 (superseded), 2027-02-22. This shows the real model path works on the deployed platform; it is a single run and says nothing about throughput.",
+  "job": {
+    "jobId": "fe0b70a7-54e0-4ade-8c29-a922fa691c8e",
+    "status": "done",
+    "stage": "done",
+    "messages": {
+      "extract": "Reading all 3 pages and extracting facts, dates and requirements...",
+      "judge": "Scoring fit against the idiaz.io profile...",
+      "verify": "Checking every quote and date against the document text..."
+    },
+    "attempts": 1,
+    "error": null,
+    "createdAt": 1797256409874,
+    "startedAt": 1797256531226,
+    "finishedAt": 1797256924972,
+    "report": {
+      "file_name": "marlow-rfp.pdf",
+      "analyzed_at": "2026-12-14T13:55:31.247Z",
+      "model": "gemini-3.5-flash-lite / gemini-3.1-flash-lite",
+      "page_count": 3,
+      "decision": "NO_BID",
+      "fit_score": 0,
+      "fast_no_bid": false,
+      "thin_document": false,
+      "summary": "The State of Marlow Department of Digital Services seeks a qualified vendor to design, build, and operate a modernized web portal for residents to apply for, renew, and track municipal permits. The portal will replace three legacy systems and integrate with the state payment gateway and identity provider. The project is structured as a firm fixed-price contract with an estimated value of $1,850,000 over 24 months. Proposals must be submitted electronically as a single PDF through the State procurement portal.",
+      "facts": [
+        {
+          "id": "f_agency",
+          "label": "Agency",
+          "value": "State of Marlow Department of Digital Services",
+          "evidence": {
+            "page": 1,
+            "quote": "State of Marlow Department of Digital Services",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "f_title",
+          "label": "Title",
+          "value": "Residents Permit Portal Modernization",
+          "evidence": {
+            "page": 1,
+            "quote": "Title: Residents Permit Portal Modernization.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "f_solicitation_number",
+          "label": "Solicitation no.",
+          "value": "RFP-2027-0142",
+          "evidence": {
+            "page": 1,
+            "quote": "Request for Proposals RFP-2027-0142",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "f_scope_of_work",
+          "label": "Scope of work",
+          "value": "Design, build and operate a web portal through which residents apply for, renew and track municipal permits, replacing three legacy systems.",
+          "evidence": {
+            "page": 1,
+            "quote": "The Department of Digital Services seeks a qualified vendor to design, build and operate a web portal through which residents apply for, renew and track municipal permits.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "f_contract_type",
+          "label": "Contract type",
+          "value": "Firm fixed price",
+          "evidence": {
+            "page": 1,
+            "quote": "The contract type is firm fixed price with an estimated value of $1,850,000 over 24 months.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "f_contract_value",
+          "label": "Contract value",
+          "value": "$1,850,000",
+          "evidence": {
+            "page": 1,
+            "quote": "$1,850,000 over 24 months.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "f_place_of_performance",
+          "label": "Place of performance",
+          "value": "Remotely, with on-site attendance at the Department's offices in Marlow required for a kickoff meeting and for quarterly reviews.",
+          "evidence": {
+            "page": 1,
+            "quote": "Work will be performed remotely; on-site attendance at the Department's offices in Marlow is required for a kickoff meeting and for quarterly reviews.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "f_submission_method",
+          "label": "How to submit",
+          "value": "Electronically through the State procurement portal as a single PDF no larger than 25 MB with pricing on Form C-2 in a separate file",
+          "evidence": {
+            "page": 3,
+            "quote": "Proposals shall be submitted electronically through the State procurement portal as a single PDF no larger than 25 MB. Proposals must not exceed 40 pages excluding appendices. Late proposals will be rejected. Pricing must be provided on Form C-2 in a separate file.",
+            "verified": true,
+            "match": "exact"
+          }
+        }
+      ],
+      "deadlines": [
+        {
+          "id": "d1",
+          "what": "Issued",
+          "kind": "issued",
+          "date": "2026-12-01",
+          "date_text": "December 1, 2026",
+          "time_text": "",
+          "superseded": false,
+          "status": "passed",
+          "days_from_analysis": -13,
+          "evidence": {
+            "page": 1,
+            "quote": "Issued: December 1, 2026.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "d2",
+          "what": "Questions due",
+          "kind": "questions_due",
+          "date": "2027-01-12",
+          "date_text": "January 12, 2027",
+          "time_text": "4:00 PM Central Time",
+          "superseded": false,
+          "status": "upcoming",
+          "days_from_analysis": 29,
+          "evidence": {
+            "page": 1,
+            "quote": "Questions from vendors are due January 12, 2027 by 4:00 PM Central Time.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "d3",
+          "what": "Proposals due",
+          "kind": "proposal_due",
+          "date": "2027-02-15",
+          "date_text": "February 15, 2027",
+          "time_text": "2:00 PM Central Time",
+          "superseded": true,
+          "status": "superseded",
+          "days_from_analysis": 63,
+          "evidence": {
+            "page": 1,
+            "quote": "Proposals are due February 15, 2027 by 2:00 PM Central Time.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "d4",
+          "what": "Contract award",
+          "kind": "award",
+          "date": "2027-04-01",
+          "date_text": "April 1, 2027",
+          "time_text": "",
+          "superseded": false,
+          "status": "upcoming",
+          "days_from_analysis": 108,
+          "evidence": {
+            "page": 1,
+            "quote": "Contract award is anticipated on April 1, 2027, with work beginning on April 19, 2027.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "d5",
+          "what": "Work beginning",
+          "kind": "start_date",
+          "date": "2027-04-19",
+          "date_text": "April 19, 2027",
+          "time_text": "",
+          "superseded": false,
+          "status": "upcoming",
+          "days_from_analysis": 126,
+          "evidence": {
+            "page": 1,
+            "quote": "Contract award is anticipated on April 1, 2027, with work beginning on April 19, 2027.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "d6",
+          "what": "Proposals due (Extended)",
+          "kind": "proposal_due",
+          "date": "2027-02-22",
+          "date_text": "February 22, 2027",
+          "time_text": "",
+          "superseded": false,
+          "status": "upcoming",
+          "days_from_analysis": 70,
+          "evidence": {
+            "page": 3,
+            "quote": "Addendum 1 extends the proposal due date from February 15, 2027 to February 22, 2027.",
+            "verified": true,
+            "match": "exact"
+          }
+        }
+      ],
+      "requirements": [
+        {
+          "id": "r1",
+          "category": "functional",
+          "text": "The portal must replace three legacy systems and integrate with the state payment gateway and the identity provider.",
+          "mandatory": true,
+          "evidence": {
+            "page": 1,
+            "quote": "The portal must replace three legacy systems and integrate with the state payment gateway and the identity provider.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r2",
+          "category": "functional",
+          "text": "The contractor shall deliver a responsive web application, an administrative console for permit officers, and a documented REST API for third-party integrations.",
+          "mandatory": true,
+          "evidence": {
+            "page": 1,
+            "quote": "The contractor shall deliver a responsive web application, an administrative console for permit officers, and a documented REST API for third-party integrations.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r3",
+          "category": "staffing",
+          "text": "On-site attendance at the Department's offices in Marlow is required for a kickoff meeting and for quarterly reviews.",
+          "mandatory": true,
+          "evidence": {
+            "page": 1,
+            "quote": "on-site attendance at the Department's offices in Marlow is required for a kickoff meeting and for quarterly reviews.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r4",
+          "category": "set_aside",
+          "text": "The vendor must be registered to do business in the State of Marlow before the proposal due date.",
+          "mandatory": true,
+          "evidence": {
+            "page": 2,
+            "quote": "3.1 The vendor must be registered to do business in the State of Marlow before the proposal due date.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r5",
+          "category": "certification",
+          "text": "The vendor must hold a current SOC 2 Type II report covering the hosting environment.",
+          "mandatory": true,
+          "evidence": {
+            "page": 2,
+            "quote": "3.2 The vendor must hold a current SOC 2 Type II report covering the hosting environment.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r6",
+          "category": "location",
+          "text": "All resident data shall be stored in the continental United States and encrypted at rest and in transit.",
+          "mandatory": true,
+          "evidence": {
+            "page": 2,
+            "quote": "3.3 All resident data shall be stored in the continental United States and encrypted at rest and in transit.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r7",
+          "category": "security_compliance",
+          "text": "The solution must conform to WCAG 2.1 Level AA.",
+          "mandatory": true,
+          "evidence": {
+            "page": 2,
+            "quote": "3.4 The solution must conform to WCAG 2.1 Level AA.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r8",
+          "category": "insurance_bonding",
+          "text": "The vendor must maintain commercial general liability insurance of at least $2,000,000 per occurrence and cyber liability insurance of at least $5,000,000.",
+          "mandatory": true,
+          "evidence": {
+            "page": 2,
+            "quote": "3.5 The vendor must maintain commercial general liability insurance of at least $2,000,000 per occurrence and cyber liability insurance of at least $5,000,000.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r9",
+          "category": "past_performance",
+          "text": "The vendor shall provide at least three references for projects of similar size completed in the last five years.",
+          "mandatory": true,
+          "evidence": {
+            "page": 2,
+            "quote": "3.6 The vendor shall provide at least three references for projects of similar size completed in the last five years.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r10",
+          "category": "performance_sla",
+          "text": "The portal must achieve 99.9 percent monthly availability.",
+          "mandatory": true,
+          "evidence": {
+            "page": 2,
+            "quote": "3.7 The portal must achieve 99.9 percent monthly availability.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r11",
+          "category": "performance_sla",
+          "text": "Service credits of 5 percent of the monthly fee will be applied for each 0.1 percent below the target.",
+          "mandatory": true,
+          "evidence": {
+            "page": 2,
+            "quote": "Service credits of 5 percent of the monthly fee will be applied for each 0.1 percent below the target.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r12",
+          "category": "staffing",
+          "text": "Key personnel, including the project manager and the lead engineer, must be named in the proposal and may not be replaced without written approval.",
+          "mandatory": true,
+          "evidence": {
+            "page": 2,
+            "quote": "3.8 Key personnel, including the project manager and the lead engineer, must be named in the proposal and may not be replaced without written approval.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r13",
+          "category": "contract_terms",
+          "text": "The contractor shall indemnify the State against all claims arising from the contractor's performance.",
+          "mandatory": true,
+          "evidence": {
+            "page": 2,
+            "quote": "4.1 The contractor shall indemnify the State against all claims arising from the contractor's performance.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r14",
+          "category": "contract_terms",
+          "text": "Liability under this contract is not capped.",
+          "mandatory": true,
+          "evidence": {
+            "page": 2,
+            "quote": "Liability under this contract is not capped.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r15",
+          "category": "contract_terms",
+          "text": "Invoices will be paid within sixty (60) days of receipt of an undisputed invoice.",
+          "mandatory": true,
+          "evidence": {
+            "page": 2,
+            "quote": "4.2 Invoices will be paid within sixty (60) days of receipt of an undisputed invoice.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r16",
+          "category": "insurance_bonding",
+          "text": "A performance bond equal to ten percent of the contract value is required prior to award.",
+          "mandatory": true,
+          "evidence": {
+            "page": 2,
+            "quote": "4.3 A performance bond equal to ten percent of the contract value is required prior to award.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r17",
+          "category": "submission",
+          "text": "Proposals shall be submitted electronically through the State procurement portal as a single PDF no larger than 25 MB.",
+          "mandatory": true,
+          "evidence": {
+            "page": 3,
+            "quote": "Proposals shall be submitted electronically through the State procurement portal as a single PDF no larger than 25 MB.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r18",
+          "category": "submission",
+          "text": "Proposals must not exceed 40 pages excluding appendices.",
+          "mandatory": true,
+          "evidence": {
+            "page": 3,
+            "quote": "Proposals must not exceed 40 pages excluding appendices.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r19",
+          "category": "submission",
+          "text": "Late proposals will be rejected.",
+          "mandatory": true,
+          "evidence": {
+            "page": 3,
+            "quote": "Late proposals will be rejected.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "id": "r20",
+          "category": "submission",
+          "text": "Pricing must be provided on Form C-2 in a separate file.",
+          "mandatory": true,
+          "evidence": {
+            "page": 3,
+            "quote": "Pricing must be provided on Form C-2 in a separate file.",
+            "verified": true,
+            "match": "exact"
+          }
+        }
+      ],
+      "qualification_checks": [
+        {
+          "requirement_id": "r4",
+          "requirement": "The vendor must be registered to do business in the State of Marlow before the proposal due date.",
+          "status": "unknown",
+          "note": "Profile is silent on state registration status; must be confirmed.",
+          "evidence": {
+            "page": 2,
+            "quote": "3.1 The vendor must be registered to do business in the State of Marlow before the proposal due date.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "requirement_id": "r5",
+          "requirement": "The vendor must hold a current SOC 2 Type II report covering the hosting environment.",
+          "status": "unknown",
+          "note": "Profile is silent on SOC 2 Type II certification; must be confirmed.",
+          "evidence": {
+            "page": 2,
+            "quote": "3.2 The vendor must hold a current SOC 2 Type II report covering the hosting environment.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "requirement_id": "r8",
+          "requirement": "The vendor must maintain commercial general liability insurance of at least $2,000,000 per occurrence and cyber liability insurance of at least $5,000,000.",
+          "status": "unknown",
+          "note": "Profile is silent on insurance coverage limits; must be confirmed.",
+          "evidence": {
+            "page": 2,
+            "quote": "3.5 The vendor must maintain commercial general liability insurance of at least $2,000,000 per occurrence and cyber liability insurance of at least $5,000,000.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "requirement_id": "r9",
+          "requirement": "The vendor shall provide at least three references for projects of similar size completed in the last five years.",
+          "status": "unknown",
+          "note": "Profile is silent on past project references; must be confirmed.",
+          "evidence": {
+            "page": 2,
+            "quote": "3.6 The vendor shall provide at least three references for projects of similar size completed in the last five years.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "requirement_id": "r16",
+          "requirement": "A performance bond equal to ten percent of the contract value is required prior to award.",
+          "status": "unknown",
+          "note": "Profile is silent on ability to secure a performance bond; must be confirmed.",
+          "evidence": {
+            "page": 2,
+            "quote": "4.3 A performance bond equal to ten percent of the contract value is required prior to award.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "requirement_id": "r3",
+          "requirement": "On-site attendance at the Department's offices in Marlow is required for a kickoff meeting and for quarterly reviews.",
+          "status": "unknown",
+          "note": "Profile is silent on willingness to travel for onsite meetings; must be confirmed.",
+          "evidence": {
+            "page": 1,
+            "quote": "on-site attendance at the Department's offices in Marlow is required for a kickoff meeting and for quarterly reviews.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "requirement_id": "r12",
+          "requirement": "Key personnel, including the project manager and the lead engineer, must be named in the proposal and may not be replaced without written approval.",
+          "status": "unknown",
+          "note": "Profile is silent on named key personnel; must be confirmed.",
+          "evidence": {
+            "page": 2,
+            "quote": "3.8 Key personnel, including the project manager and the lead engineer, must be named in the proposal and may not be replaced without written approval.",
+            "verified": true,
+            "match": "exact"
+          }
+        }
+      ],
+      "reasons": [
+        {
+          "text": "The RFP imposes significant compliance and financial barriers (SOC 2, performance bond) that are not currently supported by the company profile.",
+          "refs": [
+            {
+              "id": "r5",
+              "label": "The vendor must hold a current SOC 2 Type II report cover..."
+            },
+            {
+              "id": "r16",
+              "label": "A performance bond equal to ten percent of the contract v..."
+            }
+          ]
+        },
+        {
+          "text": "The unlimited liability clause presents an unacceptable risk for a small senior team.",
+          "refs": [
+            {
+              "id": "r14",
+              "label": "Liability under this contract is not capped."
+            }
+          ]
+        },
+        {
+          "text": "The company profile is silent on the required past performance references and key personnel availability.",
+          "refs": [
+            {
+              "id": "r9",
+              "label": "The vendor shall provide at least three references for pr..."
+            },
+            {
+              "id": "r12",
+              "label": "Key personnel, including the project manager and the lead..."
+            }
+          ]
+        }
+      ],
+      "factors": [
+        {
+          "name": "Scope match",
+          "impact": 1,
+          "reason": "The project involves web portal development, which aligns with the company's core capabilities.",
+          "refs": [
+            {
+              "id": "f_scope_of_work",
+              "label": "Scope of work"
+            }
+          ]
+        },
+        {
+          "name": "SOC 2 requirement",
+          "impact": -2,
+          "reason": "Maintaining a SOC 2 Type II report is a significant compliance burden for a small studio.",
+          "refs": [
+            {
+              "id": "r5",
+              "label": "The vendor must hold a current SOC 2 Type II report cover..."
+            }
+          ]
+        },
+        {
+          "name": "Unlimited liability",
+          "impact": -2,
+          "reason": "The requirement for uncapped liability presents an unacceptable risk profile for a small team.",
+          "refs": [
+            {
+              "id": "r14",
+              "label": "Liability under this contract is not capped."
+            }
+          ]
+        },
+        {
+          "name": "Performance bond",
+          "impact": -1,
+          "reason": "The requirement for a performance bond equal to 10% of the contract value creates a financial barrier.",
+          "refs": [
+            {
+              "id": "r16",
+              "label": "A performance bond equal to ten percent of the contract v..."
+            }
+          ]
+        },
+        {
+          "name": "References requirement",
+          "impact": -1,
+          "reason": "The requirement for three references for similar projects in the last five years is unverified.",
+          "refs": [
+            {
+              "id": "r9",
+              "label": "The vendor shall provide at least three references for pr..."
+            }
+          ]
+        }
+      ],
+      "deal_breakers": [],
+      "would_change_mind": [
+        "Confirmation that the firm already holds a SOC 2 Type II report.",
+        "Confirmation that the firm has the financial capacity to secure a performance bond.",
+        "Confirmation that the firm has three relevant past project references."
+      ],
+      "open_questions": [
+        "Does the firm currently hold a SOC 2 Type II report?",
+        "Is the firm willing to accept unlimited liability for this contract?",
+        "Does the firm have three references for similar projects completed in the last five years?",
+        "Is the firm prepared to provide a performance bond equal to 10% of the contract value?"
+      ],
+      "ambiguities": [],
+      "risks": [
+        {
+          "rule": "payment",
+          "title": "Paid in 60 days",
+          "severity": "high",
+          "why": "A long wait for cash after invoicing. Plan for working capital.",
+          "evidence": {
+            "page": 2,
+            "quote": "4.2 Invoices will be paid within sixty (60) days of receipt of an undisputed invoice.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "rule": "indemnity",
+          "title": "Indemnity",
+          "severity": "medium",
+          "why": "The firm must cover the agency's losses from third-party claims. Often uncapped.",
+          "evidence": {
+            "page": 2,
+            "quote": "Contract Terms 4.1 The contractor shall indemnify the State against all claims arising from the contractor's performance.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "rule": "damages",
+          "title": "Service credits",
+          "severity": "medium",
+          "why": "Money comes off the invoice when targets or deadlines are missed.",
+          "evidence": {
+            "page": 2,
+            "quote": "Service credits of 5 percent of the monthly fee will be applied for each 0.1 percent below the target.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "rule": "insurance",
+          "title": "Insurance minimums",
+          "severity": "medium",
+          "why": "The profile does not state coverage, so a studio may need new policies or higher limits.",
+          "evidence": {
+            "page": 2,
+            "quote": "3.5 The vendor must maintain commercial general liability insurance of at least $2,000,000 per occurrence and cyber liability insurance of at least $5,000,000.",
+            "verified": true,
+            "match": "exact"
+          }
+        },
+        {
+          "rule": "bonds",
+          "title": "Bond or guaranty",
+          "severity": "medium",
+          "why": "Bonds need a surety and cost money, which a small studio may not have in place.",
+          "evidence": {
+            "page": 2,
+            "quote": "4.3 A performance bond equal to ten percent of the contract value is required prior to award.",
+            "verified": true,
+            "match": "exact"
+          }
+        }
+      ],
+      "recommendation_summary": "No-bid. The RFP imposes significant compliance, financial, and liability burdens that are not currently supported by the company profile.",
+      "work_category": "software_development",
+      "verification": {
+        "total": 34,
+        "verified": 34,
+        "exact": 34,
+        "close": 0,
+        "unverified": 0,
+        "dates_corrected": 0
+      },
+      "coverage": {
+        "statements": 18,
+        "matched": 18,
+        "added": 0,
+        "set_aside": 0,
+        "unreviewed": 0
+      },
+      "expired": false
+    }
+  },
+  "seconds": 518
+}
