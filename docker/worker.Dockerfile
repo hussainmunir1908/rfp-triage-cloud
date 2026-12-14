@@ -12,7 +12,11 @@ RUN npm run build:worker
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production PORT=8080
 WORKDIR /app
-RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
+# The runtime only needs the node binary. The package managers bundled in the base image carry their own
+# dependencies (and their CVEs), so leave them out, and pick up the latest Alpine security patches.
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg \
+ && addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
 COPY --from=build --chown=app:app /app/dist/worker.cjs ./worker.cjs
 USER app
 EXPOSE 8080
