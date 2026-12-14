@@ -1,0 +1,229 @@
+{
+  "result": {
+    "scenario": "dedupe",
+    "burstOfIdentical": {
+      "jobs": 8,
+      "servedFromCache": 4,
+      "latencySec": [
+        81.9,
+        96.9,
+        98.3,
+        81.2,
+        81.5,
+        89.3,
+        81.6,
+        81.7
+      ]
+    },
+    "repeatAfterwards": {
+      "jobs": 8,
+      "servedFromCache": 8,
+      "latencySec": [
+        0.6,
+        0.8,
+        1.2,
+        1.2,
+        1.3,
+        1.3,
+        0.7,
+        1.3
+      ]
+    }
+  },
+  "jobs1": [
+    {
+      "jobId": "2a5d9e0d-b73e-4d3a-9f27-bce9f713ef98",
+      "status": "done",
+      "attempts": 1,
+      "cached": true,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-wrplc-1",
+      "createdAt": 1797255007288,
+      "startedAt": 1797255089151,
+      "finishedAt": 1797255089219
+    },
+    {
+      "jobId": "a498db4a-df53-4faa-9a5f-4d5c747835ed",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-kfzxm-1",
+      "createdAt": 1797255007820,
+      "startedAt": 1797255057254,
+      "finishedAt": 1797255104673
+    },
+    {
+      "jobId": "0b85db06-bd9e-4a31-9ff9-d4c5a6a29c47",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-wtxdx-1",
+      "createdAt": 1797255007851,
+      "startedAt": 1797255057311,
+      "finishedAt": 1797255106102
+    },
+    {
+      "jobId": "fe48275e-4f34-435e-acef-d27ac51b6037",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-wrplc-1",
+      "createdAt": 1797255007847,
+      "startedAt": 1797255045022,
+      "finishedAt": 1797255089094
+    },
+    {
+      "jobId": "e5d889b4-5fca-4603-b6a4-f6119b39cd75",
+      "status": "done",
+      "attempts": 1,
+      "cached": true,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-wrplc-1",
+      "createdAt": 1797255007866,
+      "startedAt": 1797255089279,
+      "finishedAt": 1797255089348
+    },
+    {
+      "jobId": "7ef3fa98-513e-4720-bf6d-bfc521aa0da0",
+      "status": "done",
+      "attempts": 1,
+      "cached": false,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-mrfwv-1",
+      "createdAt": 1797255007797,
+      "startedAt": 1797255057388,
+      "finishedAt": 1797255097072
+    },
+    {
+      "jobId": "bcbfe298-d8de-46e5-90ac-bcbd825282df",
+      "status": "done",
+      "attempts": 1,
+      "cached": true,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-wrplc-1",
+      "createdAt": 1797255007898,
+      "startedAt": 1797255089429,
+      "finishedAt": 1797255089495
+    },
+    {
+      "jobId": "80236060-5213-4da9-9d74-b75d1b1f7db3",
+      "status": "done",
+      "attempts": 1,
+      "cached": true,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-wrplc-1",
+      "createdAt": 1797255007882,
+      "startedAt": 1797255089547,
+      "finishedAt": 1797255089620
+    }
+  ],
+  "jobs2": [
+    {
+      "jobId": "17af69f3-47de-4c47-85bc-53ed3d1805c7",
+      "status": "done",
+      "attempts": 1,
+      "cached": true,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-wrplc-1",
+      "createdAt": 1797255111095,
+      "startedAt": 1797255111630,
+      "finishedAt": 1797255111737
+    },
+    {
+      "jobId": "6f2e06cd-9c4b-4db2-9618-0e2c240e9be0",
+      "status": "done",
+      "attempts": 1,
+      "cached": true,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-wtxdx-1",
+      "createdAt": 1797255111060,
+      "startedAt": 1797255111765,
+      "finishedAt": 1797255111831
+    },
+    {
+      "jobId": "330731c3-80ee-488b-a432-6ec4efcfc57a",
+      "status": "done",
+      "attempts": 1,
+      "cached": true,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-kfzxm-1",
+      "createdAt": 1797255110559,
+      "startedAt": 1797255111612,
+      "finishedAt": 1797255111717
+    },
+    {
+      "jobId": "17468b48-5b7b-4ca7-8618-442fac53b906",
+      "status": "done",
+      "attempts": 1,
+      "cached": true,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-mrfwv-1",
+      "createdAt": 1797255110513,
+      "startedAt": 1797255111610,
+      "finishedAt": 1797255111728
+    },
+    {
+      "jobId": "a0ec3eb5-4de8-49c6-a3e4-afacb4ba19bd",
+      "status": "done",
+      "attempts": 1,
+      "cached": true,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-kfzxm-1",
+      "createdAt": 1797255111086,
+      "startedAt": 1797255112320,
+      "finishedAt": 1797255112395
+    },
+    {
+      "jobId": "b37f21d6-f379-4400-9f96-791f10568425",
+      "status": "done",
+      "attempts": 1,
+      "cached": true,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-wtxdx-1",
+      "createdAt": 1797255111104,
+      "startedAt": 1797255112315,
+      "finishedAt": 1797255112390
+    },
+    {
+      "jobId": "071f1792-8f5a-4704-bf58-bccfe74845ad",
+      "status": "done",
+      "attempts": 1,
+      "cached": true,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-wtxdx-1",
+      "createdAt": 1797255111046,
+      "startedAt": 1797255111638,
+      "finishedAt": 1797255111701
+    },
+    {
+      "jobId": "df75f5ac-5d0e-4c27-954b-4fb21b3182bf",
+      "status": "done",
+      "attempts": 1,
+      "cached": true,
+      "errorKind": null,
+      "error": null,
+      "workerId": "rfp-worker-65bff48c8b-wrplc-1",
+      "createdAt": 1797255111084,
+      "startedAt": 1797255112317,
+      "finishedAt": 1797255112387
+    }
+  ]
+}
