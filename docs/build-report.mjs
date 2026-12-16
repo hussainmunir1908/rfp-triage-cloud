@@ -234,7 +234,7 @@ const html = `<!doctype html>
   <h1>Event-driven RFP analysis on AWS<br>with a secured container supply chain</h1>
   <div class="sub">S3, SQS, autoscaled containerized workers, DynamoDB, and a Harbor registry with vulnerability scanning, image signing and admission control</div>
   <div class="meta"><strong>Cloud Computing semester project</strong><br>Hussain Munir<br>December 2026<br><br>
-  Repository: github.com/hussainmunir1908/rfp-triage-cloud (private until submission)</div>
+  Repository: github.com/hussainmunir1908/rfp-triage-cloud</div>
 </section>
 
 <section class="pb">
