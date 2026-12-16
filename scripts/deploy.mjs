@@ -136,8 +136,11 @@ async function digestOf(repo) {
   if (!res.ok) throw new Error(`Harbor has no ${repo}:${tag} (${res.status}). Did CI finish for that commit?`);
   return (await res.json()).digest;
 }
-const apiDigest = await digestOf("api");
-const workerDigest = await digestOf("worker");
+// --api-digest / --worker-digest skip the lookup, for networks that block the Harbor hostname
+// (a web filter that treats sslip.io as "dynamic DNS" did exactly that). Look them up on the Harbor
+// instance through SSM instead; the Kubernetes nodes reach Harbor from inside AWS regardless.
+const apiDigest = arg("api-digest", "") || (await digestOf("api"));
+const workerDigest = arg("worker-digest", "") || (await digestOf("worker"));
 console.log(`api ${apiDigest.slice(0, 19)}  worker ${workerDigest.slice(0, 19)}`);
 
 const cosignPub = readFileSync(join(root, "cosign.pub"), "utf8").trimEnd();
