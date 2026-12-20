@@ -131,6 +131,13 @@ resource "aws_instance" "harbor" {
   })
   user_data_replace_on_change = true
 
+  # The Ubuntu image id comes from a public SSM parameter that moves whenever a newer image is
+  # published. Without this, an unrelated apply would destroy and rebuild the registry (and every
+  # image stored in it). Update the OS in place instead.
+  lifecycle {
+    ignore_changes = [ami]
+  }
+
   tags = { Name = "${local.name}-harbor" }
 }
 
