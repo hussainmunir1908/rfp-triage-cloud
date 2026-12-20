@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Demo script (5 minutes)</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.5 "Segoe UI", Arial, sans-serif; color: #1c2430; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2px; }
+  .sub { color: #5b6573; margin-bottom: 10px; }
+  h2 { font-size: 13.5pt; margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #257de0; color: #0f4a94; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; break-after: avoid; }
+  .time { display: inline-block; background: #257de0; color: #fff; font-weight: 600; font-size: 9.5pt; padding: 1px 8px; border-radius: 10px; margin-right: 6px; vertical-align: 1px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid #d5dbe3; font-size: 10pt; }
+  th { background: #eef3fa; }
+  .say { border-left: 4px solid #257de0; background: #f3f7fd; padding: 7px 12px; margin: 6px 0; font-size: 11pt; line-height: 1.55; break-inside: avoid; }
+  .say p { margin: 0 0 6px; } .say p:last-child { margin: 0; }
+  .do { background: #fff4ec; border-left: 4px solid #f47230; padding: 5px 12px; margin: 6px 0; font-size: 10pt; break-inside: avoid; }
+  .do b.l { color: #b24a12; letter-spacing: .5px; font-size: 8.5pt; }
+  .tip { background: #eefaf5; border-left: 4px solid #00b894; padding: 5px 12px; margin: 6px 0; font-size: 10pt; break-inside: avoid; }
+  pre { background: #f1f3f6; border: 1px solid #d5dbe3; border-radius: 4px; padding: 6px 10px; margin: 6px 0; font: 9.2pt/1.45 Consolas, monospace; white-space: pre-wrap; word-break: break-all; break-inside: avoid; }
+  code { font: 9.2pt Consolas, monospace; background: #f1f3f6; padding: 0 3px; border-radius: 3px; }
+  ol, ul { margin: 4px 0 4px 18px; padding: 0; } li { margin-bottom: 3px; }
+  .pb { break-before: page; }
+</style></head><body>
+
+<h1>Demo script</h1>
+<div class="sub">Event-driven RFP analysis on AWS &nbsp;|&nbsp; target length 5 minutes, hard limit 8</div>
+
+<h2>The plan at a glance</h2>
+<table>
+<tr><th style="width:17%">Time</th><th style="width:25%">Part</th><th>On screen</th></tr>
+<tr><td>0:00 to 0:30</td><td>1. Introduction</td><td>Report cover or the app's landing page</td></tr>
+<tr><td>0:30 to 1:45</td><td>2. Architecture</td><td>Figure 1, then Figure 2 (briefly)</td></tr>
+<tr><td>1:45 to 4:35</td><td>3. Live demo</td><td>Terminal dashboard on the left, the app on the right</td></tr>
+<tr><td>4:35 to 5:10</td><td>4. Scaling evidence and close</td><td>Figures 3 and 4</td></tr>
+</table>
+<p>Speak slowly. Lines in the <b style="color:#257de0">blue boxes</b> are what you say. <b style="color:#b24a12">Orange boxes</b> are what you do on screen.</p>
+
+<h2>Before you record (15 minutes, not on camera)</h2>
+<ol>
+<li><b>Layout.</b> Left half of the screen: two PowerShell windows, one above the other. Right half: the browser with the app. Make the terminal font large (Ctrl + mouse wheel).</li>
+<li><b>In both PowerShell windows</b> run:
+<pre>cd "C:\University\7th semester\Cloud Computing\Sem Project\rfp-triage-cloud"
+$env:AWS_PROFILE="cloudproj"</pre></li>
+<li><b>Workers must be on real Gemini</b> (window 2). The output must contain <code>LLM_MODE=gemini</code>:
+<pre>kubectl -n rfp set env deploy/rfp-worker --list</pre>
+If it says mock, run <code>kubectl -n rfp set env deploy/rfp-worker LLM_MODE=gemini</code></li>
+<li><b>Start the dashboard</b> in window 1 and leave it running:
+<pre>node scripts/watch.mjs</pre></li>
+<li><b>Workers must be at zero.</b> The dashboard's cluster line should say <code>Worker pods 0 ready</code>. Workers disappear about 5 minutes after the last job, and you want the cold start on camera.</li>
+<li><b>Empty the cache</b> if you did any test upload (a test caches the document):
+<pre>aws s3 rm s3://rfp-cloud-022444446608-eu-north-1/cache/ --recursive</pre>
+Use <code>ashbourne-rfp.pdf</code> for any dry run, and keep <code>brightwater-rfp.pdf</code> untouched for the recording.</li>
+<li><b>Open and ready:</b>
+<ul>
+<li>The app: <code>http://a994502a2432f4272b84bef18431f876-1845899041.eu-north-1.elb.amazonaws.com</code></li>
+<li>The report PDF at Figure 1, with Figures 2, 3 and 4 close by</li>
+<li>The AWS console in Stockholm (eu-north-1), signed in, on the SQS service</li>
+<li>The file <code>bench\sample\brightwater-rfp.pdf</code> in a folder you can reach quickly</li>
+</ul></li>
+</ol>
+<div class="tip"><b>Quota:</b> this version makes only 2 Gemini calls (one fresh upload). The security test makes none.</div>
+
+<h2 class="pb"><span class="time">0:00</span>Part 1: Introduction (30 seconds)</h2>
+<div class="do"><b class="l">DO</b> &nbsp;Show the report cover or the app's landing page.</div>
+<div class="say">
+<p>"Hi, I'm Hussain. For my cloud computing project I took an app I'd already built, which reads an RFP, a request for proposals, and tells a company whether it's worth bidding. The original does everything inside one web request. I rebuilt it on AWS as an event-driven system.</p>
+<p>An upload no longer gets processed by the web server. It goes on a queue, and a pool of worker containers picks it up. The workers scale with the queue, down to zero when it's empty. And every container image goes through Harbor, where it's scanned and signed, and the cluster only runs images that pass."</p>
+</div>
+
+<h2><span class="time">0:30</span>Part 2: Architecture (75 seconds)</h2>
+<div class="do"><b class="l">DO</b> &nbsp;Show Figure 1. Point at each box as you name it.</div>
+<div class="say">
+<p>"Here is one request. The browser goes through a load balancer to one of two API pods. They're our own Next.js containers, running on Kubernetes on Amazon EKS.</p>
+<p>The API does just two things. It creates a job record in DynamoDB and saves the upload in S3. Then it replies at once with a job id.</p>
+<p>S3 sends an event by itself into an SQS queue, and worker pods pull jobs from it, one at a time. A worker calls the Gemini model, checks every quote against the PDF, and writes the report to S3 and marks the job done in DynamoDB. Meanwhile the browser keeps asking the API for the status.</p>
+<p>KEDA watches the queue and adds workers, from zero to ten. The cluster autoscaler adds machines when pods don't fit. If a worker dies, its message reappears after a timeout and another worker takes it. After three failed attempts it goes to a dead-letter queue."</p>
+</div>
+<div class="do"><b class="l">DO</b> &nbsp;Switch to Figure 2 (about 20 seconds).</div>
+<div class="say">
+<p>"This is how an image gets to run: tests, build, a Trivy scan, push to Harbor, a second scan, then a cosign signature. The cluster's admission check refuses anything unsigned. The first build was actually rejected, with 35 vulnerabilities from npm inside the base image. We removed it, and it passed."</p>
+</div>
+
+<h2><span class="time">1:45</span>Part 3: Live demo (about 3 minutes)</h2>
+
+<h3>3a. Set the scene (15 seconds)</h3>
+<div class="do"><b class="l">DO</b> &nbsp;Switch to the screen with the terminal on the left and the app on the right.</div>
+<div class="say">
+<p>"On the left is a live view of the pipeline that I wrote for this demo. The top row is the steps from the diagram. Below it are the pods, the queue and a log of what just happened. No worker pods are running, because the system is idle and scaled to zero."</p>
+</div>
+
+<h3>3b. A fresh analysis (75 seconds)</h3>
+<div class="do"><b class="l">DO</b> &nbsp;In the app, upload <b>brightwater-rfp.pdf</b>. Keep your eyes on the terminal and narrate as things appear.</div>
+<div class="say">
+<p>"The upload is accepted and the first steps turn green: the API, then S3. The queue now has one message, but nothing is running to read it, so KEDA starts a worker. That takes about twenty seconds, because it's starting from zero. [pod appears] There it is. Now it's analyzing: the extract stage, then the judge stage. Those are two real Gemini calls."</p>
+</div>
+<div class="do"><b class="l">DO</b> &nbsp;When it finishes, show the report for a few seconds: the decision, the requirements, the deadlines and a risky clause.</div>
+<div class="say">
+<p>"And here's the report. Every quote is checked against the original text. This document was brand new to the system, so nothing came from a cache."</p>
+</div>
+
+<h3>3c. The cache (15 seconds)</h3>
+<div class="do"><b class="l">DO</b> &nbsp;Upload <b>brightwater-rfp.pdf</b> again.</div>
+<div class="say">
+<p>"The same document again is done in about a second. The system recognizes its fingerprint, so it doesn't call the model a second time."</p>
+</div>
+
+<h3>3d. Security: the cluster says no (50 seconds)</h3>
+<div class="do"><b class="l">DO</b> &nbsp;In window 2 run:
+<pre>node bench/admission.mjs --tag 561f4daccc19e2c1348abfb8ffa751c669106e21</pre></div>
+<div class="say">
+<p>"Now the security side. This test tries to start six pods in the cluster. The legitimate, signed image is admitted. The unsigned image, the vulnerable image, one from Docker Hub, a privileged container, and one running as root are all refused."</p>
+</div>
+<div class="tip">The test takes about a minute. Start talking as soon as the first lines print, and you can cut the video once it shows "6/6 behaved as expected".</div>
+
+<h3>3e. Failure handling (25 seconds)</h3>
+<div class="do"><b class="l">DO</b> &nbsp;Point at the dashboard's <b>Dead-letter</b> number. Then open the SQS console, open the queue <code>rfp-cloud-jobs-dlq</code>, and point at <b>Messages in flight</b>. (Do not click "Poll for messages". The parked messages are hidden on purpose, so it looks empty.)</div>
+<div class="say">
+<p>"And here is failure handling. Jobs that failed three times in my earlier tests are parked in the dead-letter queue, so one bad document can't block the others. The number you see is those jobs."</p>
+</div>
+
+<h2 class="pb"><span class="time">4:35</span>Part 4: Scaling evidence and close (35 seconds)</h2>
+<div class="do"><b class="l">DO</b> &nbsp;Show Figure 3, then Figure 4.</div>
+<div class="say">
+<p>"I can't run a sixty-job test live, because it takes five minutes and would use up the free Gemini quota, so here's the measured result. We uploaded sixty documents at once. Workers went from zero to ten in about a minute, and the batch took about five minutes, against about thirty-nine with one worker. That's roughly eight and a half times the throughput, and afterwards everything scaled back to zero.</p>
+<p>To sum up: uploads are queued, workers scale with the queue, failures are retried and then isolated, and nothing runs unless it was scanned, signed and approved. It's all Terraform, with an on-off switch for the expensive parts. The load tests used a stand-in for the model because of free-tier limits, so they measure the platform, not Gemini's speed. Thank you."</p>
+</div>
+
+<h2>If something goes wrong</h2>
+<table>
+<tr><th style="width:38%">Problem</th><th>What to do</th></tr>
+<tr><td>The report is slow, or says "busy"</td><td>Gemini is overloaded. Wait, or say so and move straight to 3c and 3d</td></tr>
+<tr><td>"Free AI quota is used up"</td><td>Say that's the free tier's limit and continue with 3d</td></tr>
+<tr><td>No worker pod appears</td><td>One may already be running (look at the dashboard). Otherwise wait 30 seconds</td></tr>
+<tr><td>Red "Kubernetes is not answering" on the dashboard</td><td>Check <code>$env:AWS_PROFILE="cloudproj"</code> and restart it</td></tr>
+<tr><td>Over 6 minutes</td><td>Cut 3c, then shorten 3d</td></tr>
+</table>
+
+<h3>Optional extra: a live failure (adds about 2 minutes)</h3>
+<p>A real model can't be made to fail on demand, so this uses the test model. Do it only if you have time, and switch back afterwards.</p>
+<pre>kubectl -n rfp set env deploy/rfp-worker LLM_MODE=mock
+(upload bench\sample\poison-rfp.pdf in the app and watch the attempts count: 1, 2, 3, then "failed")
+kubectl -n rfp set env deploy/rfp-worker LLM_MODE=gemini</pre>
+
+<div class="tip"><b>After recording:</b> tell Claude, and the cluster is switched off to stop the cost (about $7.50 a day while it runs).</div>
+
+</body></html>
