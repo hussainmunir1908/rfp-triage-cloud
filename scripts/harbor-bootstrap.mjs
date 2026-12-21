@@ -15,7 +15,9 @@ const pullFlag = process.argv.indexOf("--write-pull-secret");
 const pullFile = pullFlag > -1 ? process.argv[pullFlag + 1] : null;
 
 const PROJECT = "rfp";
-const base = `https://${host}/api/v2.0`;
+// HARBOR_API_BASE lets the script run on the Harbor box itself (e.g. https://localhost/api/v2.0) when the
+// public hostname is blocked by a web filter; HARBOR_CI_SECRET / HARBOR_PULL_SECRET let the caller choose robot secrets.
+const base = process.env.HARBOR_API_BASE || `https://${host}/api/v2.0`;
 const auth = "Basic " + Buffer.from(`admin:${adminPassword}`).toString("base64");
 
 async function api(method, path, body) {
@@ -65,7 +67,7 @@ const pull = [
 ];
 
 /** A password that satisfies Harbor's rules (8-128 chars with upper, lower and a digit). */
-const newSecret = () => `Aa1${randomBytes(18).toString("hex")}`;
+const newSecret = (name) => (name === "ci" ? process.env.HARBOR_CI_SECRET : process.env.HARBOR_PULL_SECRET) || `Aa1${randomBytes(18).toString("hex")}`;
 
 async function ensureRobot(name, description, access) {
   const full = `robot$${PROJECT}+${name}`;
@@ -73,7 +75,7 @@ async function ensureRobot(name, description, access) {
   const query = encodeURIComponent(`Level=project,ProjectID=${project.data.project_id}`);
   const list = await api("GET", `/robots?q=${query}&page_size=100`);
   const found = (Array.isArray(list.data) ? list.data : []).find((r) => r.name === full);
-  const secret = newSecret();
+  const secret = newSecret(name);
   if (found) {
     // Secrets cannot be read back, so set a fresh one instead.
     const r = await api("PATCH", `/robots/${found.id}`, { secret });
