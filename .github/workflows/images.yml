@@ -61,6 +61,7 @@ jobs:
           file: ${{ matrix.dockerfile }}
           load: true
           tags: candidate/${{ matrix.name }}:${{ github.sha }}
+          build-args: SECURITY_PATCH_ID=${{ github.run_id }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 
@@ -95,6 +96,7 @@ jobs:
           file: ${{ matrix.dockerfile }}
           push: true
           tags: ${{ secrets.HARBOR_HOST }}/${{ env.REPO }}:${{ github.sha }}
+          build-args: SECURITY_PATCH_ID=${{ github.run_id }}
           cache-from: type=gha,scope=${{ matrix.name }}
           provenance: false
 
