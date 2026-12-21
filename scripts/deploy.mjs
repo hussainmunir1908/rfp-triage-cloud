@@ -16,7 +16,7 @@ const arg = (name, fallback) => {
   return i > -1 ? process.argv[i + 1] : fallback;
 };
 
-const tag = arg("tag");
+const tag = arg("tag", process.argv.includes("--platform-only") ? "none" : undefined);
 if (!tag) throw new Error("Pass --tag <image tag> (the commit SHA CI pushed).");
 const opts = {
   llm: arg("llm", "mock"),
@@ -80,6 +80,7 @@ const secretYaml = (name, namespace, type, data) =>
 const apply = (manifest) => run("kubectl", ["apply", "-f", "-"], manifest);
 
 // ---------------------------------------------------------------- platform (helm)
+if (!process.argv.includes("--skip-platform")) {
 step("Installing KEDA, Kyverno and the cluster autoscaler");
 run("helm", ["repo", "add", "kedacore", "https://kedacore.github.io/charts", "--force-update"], undefined, true);
 run("helm", ["repo", "add", "kyverno", "https://kyverno.github.io/kyverno/", "--force-update"], undefined, true);
@@ -114,6 +115,13 @@ run("helm", [
   "--set", "extraArgs.balance-similar-node-groups=true",
   "--set", "extraArgs.scale-down-unneeded-time=3m",
 ]);
+
+}
+
+if (process.argv.includes("--platform-only")) {
+  console.log("\nPlatform installed (--platform-only). Run again without it once CI has pushed the images.");
+  process.exit(0);
+}
 
 // ---------------------------------------------------------------- app
 step("Creating namespace and secrets");
